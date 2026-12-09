@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flow Focus — таймер входа в поток</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     FLOW FOCUS — редакционная тёмная тема.
+     Никаких градиентов-аврор, стекла и эмодзи.
+     Работают: типографика, волосяные линии, воздух.
+     ============================================================ */
+  :root{
+    --bg:#0a0a09;
+    --ink:#f0ebe0;          /* тёплый «бумажный» белый */
+    --muted:#97907f;        /* тёплый серый */
+    --faint:#5c574c;
+    --line:rgba(240,235,224,.16);
+    --line-soft:rgba(240,235,224,.09);
+    --accent:#d9a441;       /* янтарь — фокус */
+    --accent-break:#8fa98f; /* шалфей — перерыв */
+    --danger:#c96f5a;
+    --serif:'Fraunces',Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--sans);
+    background:var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  /* едва заметное зерно — как бумага, а не «глоу» */
+  body::after{
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.035;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  ::selection{background:var(--accent);color:#0a0a09}
+  [hidden]{display:none !important}
+
+  .wrap{max-width:600px;margin:0 auto;padding:0 24px 80px}
+
+  /* ---------- шапка: как у журнала ---------- */
+  header{
+    display:flex;align-items:baseline;justify-content:space-between;gap:16px;
+    padding:28px 0 20px;border-bottom:1px solid var(--line);
+  }
+  .wordmark{font-family:var(--serif);font-weight:400;font-size:26px;letter-spacing:-.01em;line-height:1}
+  .wordmark em{font-style:italic;font-weight:300}
+  .wordmark small{
+    display:block;font-family:var(--sans);font-size:10px;font-weight:600;
+    letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-top:7px;
+  }
+  nav{display:flex;gap:22px}
+  nav button{
+    background:none;border:none;color:var(--muted);cursor:pointer;
+    font:600 11px var(--sans);letter-spacing:.18em;text-transform:uppercase;
+    padding:4px 0 5px;border-bottom:1px solid var(--line-soft);transition:.2s;
+  }
+  nav button:hover{color:var(--ink);border-bottom-color:var(--ink)}
+  nav button.on{color:var(--ink);border-bottom-color:var(--accent)}
+  nav .sm{display:none}
+
+  /* ---------- подписи секций ---------- */
+  .kicker{
+    font-size:10.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--muted);display:flex;align-items:center;gap:14px;margin-bottom:18px;
+  }
+  .kicker::after{content:'';flex:1;height:1px;background:var(--line-soft)}
+
+  /* ---------- таймер ---------- */
+  .timer-section{padding:44px 0 8px;text-align:center}
+  .state-line{
+    font-family:var(--serif);font-style:italic;font-weight:300;
+    font-size:19px;color:var(--muted);min-height:26px;transition:color .4s;
+  }
+  .state-line.focus{color:var(--accent)}
+  .state-line.break{color:var(--accent-break)}
+  .state-line.choice{color:var(--ink)}
+  .state-line.pause{color:var(--ink)}
+
+  .ring-wrap{position:relative;width:300px;height:300px;margin:26px auto 10px}
+  .ring-wrap svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
+  .ring-track{stroke:var(--line-soft)}
+  .ring-prog{stroke:var(--accent);stroke-linecap:butt;transition:stroke-dashoffset .5s linear,stroke .4s}
+  body.break-mode .ring-prog{stroke:var(--accent-break)}
+  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.008)}}
+  .ring-wrap.flowing{animation:breathe 4.5s ease-in-out infinite}
+  .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .time{
+    font-family:var(--serif);font-weight:300;font-size:88px;line-height:1;
+    letter-spacing:-.02em;font-feature-settings:'tnum' 1,'lnum' 1;
+  }
+  .time.long{font-size:70px}
+  .time .colon{color:var(--faint)}
+  .chain-line{
+    margin-top:14px;font-size:10.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--accent);opacity:0;transition:.3s;
+  }
+  .chain-line.show{opacity:1}
+
+  .sub-line{font-size:13.5px;color:var(--muted);min-height:20px;margin-top:6px}
+
+  /* ---------- пресеты: строка чисел, как в оглавлении ---------- */
+  .presets{
+    display:flex;justify-content:center;align-items:center;gap:7px;
+    margin:30px 0 4px;flex-wrap:wrap;
+  }
+  .presets button{
+    background:rgba(240,235,224,.02);border:1px solid var(--line-soft);border-radius:2px;
+    cursor:pointer;color:var(--muted);
+    font-family:var(--serif);font-size:17px;font-weight:400;
+    padding:6px 12px;transition:.18s;
+    font-feature-settings:'tnum' 1;
+  }
+  .presets button:hover{color:var(--ink);border-color:var(--line);background:rgba(240,235,224,.05)}
+  .presets button.active{color:var(--ink);border-color:var(--accent);background:rgba(217,164,65,.07)}
+  body.break-mode .presets button.active{border-color:var(--accent-break);background:rgba(143,169,143,.08)}
+  .presets .sep{display:none}
+  .presets-note{font-size:12px;color:var(--faint);margin-top:10px;min-height:16px}
+
+  /* ---------- своё время: минуты и секунды ---------- */
+  .own{
+    display:flex;align-items:baseline;justify-content:center;gap:8px;
+    margin-top:14px;font-size:12.5px;color:var(--faint);flex-wrap:wrap;
+  }
+  .own input{
+    background:none;border:none;outline:none;color:var(--ink);
+    font-family:var(--serif);font-size:19px;width:44px;text-align:center;
+    border-bottom:1px solid var(--line);padding:2px 0;
+    font-feature-settings:'tnum' 1;
+  }
+  .own input:focus{border-bottom-color:var(--accent)}
+  /* «фантомные» подсказки — намеренно бледные, чтобы их нельзя было спутать со значением */
+  .own input::placeholder{color:var(--faint);opacity:.38;font-style:italic}
+  .own input::-webkit-outer-spin-button,.own input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .own input[type=number]{-moz-appearance:textfield;appearance:textfield}
+  .own .unit{font-family:var(--serif);font-size:14px;margin-right:2px}
+  .own button{
+    background:rgba(240,235,224,.02);border:1px solid var(--line);border-radius:2px;
+    cursor:pointer;color:var(--muted);
+    font:600 10px var(--sans);letter-spacing:.16em;text-transform:uppercase;
+    padding:6px 10px;transition:.18s;
+  }
+  .own button:hover{color:var(--ink);border-color:var(--ink);background:rgba(240,235,224,.06)}
+  .own-hint{
+    font-size:11.5px;color:var(--danger);min-height:16px;margin-top:8px;
+    opacity:0;transition:opacity .2s;
+  }
+  .own-hint.show{opacity:1}
+
+  /* ---------- кнопки ---------- */
+  .controls{display:flex;gap:12px;justify-content:center;margin-top:30px;flex-wrap:wrap}
+  .btn{
+    font:600 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;
+    padding:15px 30px;border-radius:2px;cursor:pointer;transition:.2s;
+    border:1px solid var(--ink);background:var(--ink);color:#0a0a09;
+  }
+  .btn:hover{background:transparent;color:var(--ink)}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn.ghost:hover{border-color:var(--ink)}
+  .btn.text{
+    background:transparent;border:1px solid var(--line);color:var(--muted);padding:14px 22px;
+  }
+  .btn.text:hover{color:var(--ink);border-color:var(--ink);background:rgba(240,235,224,.04)}
+  .btn[disabled]{opacity:.3;cursor:default;pointer-events:none}
+  body.break-mode .btn:not(.ghost):not(.text){background:var(--accent-break);border-color:var(--accent-break);color:#0a0a09}
+  body.break-mode .btn:not(.ghost):not(.text):hover{background:transparent;color:var(--accent-break)}
+
+  /* ---------- пауза ---------- */
+  .pause-panel{display:none;margin-top:28px;padding-top:22px;border-top:1px solid var(--line-soft)}
+  .pause-panel.show{display:block;animation:rise .35s cubic-bezier(.2,.9,.3,1)}
+  .pause-panel .own{margin-top:16px}
+  .pause-q{
+    font-family:var(--serif);font-style:italic;font-weight:300;
+    font-size:17px;line-height:1.45;color:var(--ink);max-width:420px;margin:0 auto;
+  }
+  .pause-status{
+    font-size:12px;color:var(--muted);min-height:18px;margin-top:14px;
+    letter-spacing:.02em;transition:color .3s;
+  }
+  .pause-status.timed{color:var(--accent);font-feature-settings:'tnum' 1}
+  .pause-status.over{color:var(--accent)}
+
+  /* ---------- экран выбора ---------- */
+  .choice{display:none;padding:44px 0 8px;text-align:center}
+  .choice.show{display:block;animation:rise .45s cubic-bezier(.2,.9,.3,1)}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .choice h2{
+    font-family:var(--serif);font-weight:300;font-size:44px;letter-spacing:-.02em;line-height:1.1;
+  }
+  .choice h2 em{font-style:italic;color:var(--accent)}
+  .choice .lede{color:var(--muted);font-size:14.5px;line-height:1.65;max-width:420px;margin:16px auto 30px}
+  .choice .controls{flex-direction:column;align-items:stretch;max-width:360px;margin-left:auto;margin-right:auto}
+  .choice .btn{width:100%;padding:17px}
+  .choice .btn.text{align-self:center;width:auto;padding:14px 26px}
+
+  /* ---------- перерыв ---------- */
+  .break-setup{display:none;padding:44px 0 8px;text-align:center}
+  .break-setup.show{display:block;animation:rise .45s cubic-bezier(.2,.9,.3,1)}
+  .break-setup h2{font-family:var(--serif);font-weight:300;font-size:34px;letter-spacing:-.02em}
+  .break-setup h2 em{font-style:italic;color:var(--accent-break)}
+  .break-note{font-size:12.5px;color:var(--faint);line-height:1.6;max-width:380px;margin:18px auto 0}
+
+  /* ---------- звук ---------- */
+  .sound-panel{display:none;padding:40px 0 0}
+  .sound-panel.show{display:block;animation:rise .35s}
+  .setting{
+    display:flex;align-items:center;justify-content:space-between;gap:18px 20px;
+    padding:15px 0;border-bottom:1px solid var(--line-soft);flex-wrap:wrap;
+  }
+  .setting:first-of-type{border-top:1px solid var(--line-soft)}
+  .setting-label{
+    font-size:10.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--muted);flex:0 0 auto;min-width:132px;
+  }
+  .opts{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+  .opts button{
+    background:transparent;border:1px solid var(--line-soft);border-radius:2px;
+    cursor:pointer;padding:4px 9px;
+    font-family:var(--serif);font-size:14px;color:var(--faint);
+    transition:.18s;
+  }
+  .opts button:hover{color:var(--ink);border-color:var(--line)}
+  .opts button.active{color:var(--ink);border-color:var(--accent);background:rgba(217,164,65,.06)}
+  .settings-extra{display:flex;align-items:center;gap:10px;margin-left:auto}
+  .range{-webkit-appearance:none;appearance:none;width:92px;height:1px;background:var(--line);outline:none;cursor:pointer}
+  .range.master{width:160px;background:var(--line)}
+  .vol-val{
+    font-family:var(--serif);font-size:12px;color:var(--faint);
+    min-width:34px;text-align:right;font-feature-settings:'tnum' 1;
+  }
+  .range::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:9px;height:9px;border-radius:50%;
+    background:var(--ink);border:none;cursor:pointer;
+  }
+  .range::-moz-range-thumb{width:9px;height:9px;border-radius:50%;background:var(--ink);border:none;cursor:pointer}
+  .range::-moz-range-track{height:1px;background:var(--line)}
+  .preview{
+    background:transparent;border:1px solid var(--line-soft);border-radius:2px;
+    cursor:pointer;color:var(--muted);
+    font:600 10px var(--sans);letter-spacing:.16em;text-transform:uppercase;
+    padding:6px 10px;transition:.18s;white-space:nowrap;
+  }
+  .preview:hover{color:var(--ink);border-color:var(--ink)}
+  .sound-note{font-size:11.5px;color:var(--faint);line-height:1.6;margin-top:16px}
+
+  /* ---------- задачи ---------- */
+  .tasks{padding:52px 0 0}
+  .task-input-row{display:flex;gap:14px;border-bottom:1px solid var(--line);padding-bottom:2px}
+  .task-input-row input{
+    flex:1;background:none;border:none;outline:none;color:var(--ink);
+    font:400 15px var(--sans);padding:10px 2px;min-width:0;
+  }
+  .task-input-row input::placeholder{color:var(--faint)}
+  .task-input-row button{
+    background:rgba(240,235,224,.02);border:1px solid var(--line-soft);border-radius:2px;
+    color:var(--muted);cursor:pointer;padding:8px 12px;margin-bottom:6px;
+    font:600 10.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;transition:.18s;
+  }
+  .task-input-row button:hover{color:var(--ink);border-color:var(--ink)}
+  .task{
+    display:flex;align-items:center;gap:12px;padding:12px 2px;
+    border-bottom:1px solid var(--line-soft);animation:rise .3s;
+  }
+  .task .mark{width:5px;height:5px;border-radius:50%;background:transparent;flex:0 0 auto;transition:.3s}
+  .task.active .mark{background:var(--accent)}
+  .task.done .mark{background:var(--faint)}
+  .task .box{
+    width:15px;height:15px;border:1px solid var(--muted);background:none;cursor:pointer;
+    flex:0 0 auto;position:relative;transition:.2s;padding:0;
+  }
+  .task.done .box{background:var(--accent);border-color:var(--accent)}
+  .task .t{flex:1;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .task.done .t{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--faint)}
+  .task .prog{
+    display:flex;align-items:baseline;gap:2px;flex:0 0 auto;
+    font-family:var(--serif);font-size:13px;color:var(--faint);font-feature-settings:'tnum' 1;
+  }
+  .task .prog b{font-weight:400;color:var(--muted)}
+  .task.active .prog b{color:var(--accent)}
+  .task .est{
+    width:24px;background:none;border:none;outline:none;text-align:center;
+    font-family:var(--serif);font-size:13px;color:var(--faint);padding:0;
+    border-bottom:1px dashed var(--line-soft);font-feature-settings:'tnum' 1;
+  }
+  .task .est:hover{border-bottom-color:var(--line)}
+  .task .est:focus{border-bottom-color:var(--accent);color:var(--ink)}
+  .task .est::-webkit-outer-spin-button,.task .est::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .task .del{
+    background:none;border:1px solid transparent;border-radius:2px;color:var(--faint);
+    cursor:pointer;font-size:15px;line-height:1;width:22px;height:22px;padding:0;transition:.18s;
+  }
+  .task .del:hover{color:var(--danger);border-color:var(--line)}
+  .empty-tasks{font-family:var(--serif);font-style:italic;font-weight:300;font-size:16px;color:var(--faint);padding:18px 2px}
+  .tasks-foot{
+    display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+    margin-top:12px;font-size:12px;color:var(--faint);flex-wrap:wrap;
+  }
+  .tasks-foot em{font-family:var(--serif);font-style:italic;font-size:13.5px}
+  .linkbtn{
+    background:transparent;border:1px solid var(--line-soft);border-radius:2px;
+    cursor:pointer;color:var(--faint);
+    font:600 10px var(--sans);letter-spacing:.16em;text-transform:uppercase;
+    padding:6px 10px;transition:.18s;
+  }
+  .linkbtn:hover{color:var(--ink);border-color:var(--ink)}
+
+  /* ---------- статистика ---------- */
+  .stats{padding:52px 0 0}
+  .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .stat{padding:22px 8px;text-align:center}
+  .stat + .stat{border-left:1px solid var(--line-soft)}
+  .stat b{display:block;font-family:var(--serif);font-weight:300;font-size:44px;letter-spacing:-.02em;font-feature-settings:'tnum' 1}
+  .stat span{font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .chart{display:flex;align-items:flex-end;gap:10px;height:96px;margin-top:26px}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+  .bar{width:3px;background:var(--faint);min-height:3px;transition:height .6s cubic-bezier(.2,.9,.3,1)}
+  .bar.today{background:var(--accent)}
+  .bar-col small{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:600}
+  .chart-foot{
+    display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+    margin-top:14px;font-size:12px;color:var(--faint);flex-wrap:wrap;
+  }
+  .totals{
+    display:flex;gap:26px;flex-wrap:wrap;margin-top:22px;
+    font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:600;
+  }
+  .totals b{color:var(--ink);font-family:var(--serif);font-weight:400;letter-spacing:0;font-size:16px;margin-right:5px}
+
+  footer{
+    margin-top:64px;padding-top:20px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:600;
+  }
+  footer div{display:flex;gap:14px;flex-wrap:wrap}
+  kbd{font-family:inherit;border:1px solid var(--line);border-radius:3px;padding:1px 5px;font-size:10px}
+  button:focus-visible,input:focus-visible{outline:1px solid var(--accent);outline-offset:2px}
+
+  @media (max-width:520px){
+    .wrap{padding:0 18px 64px}
+    .wordmark small{display:none}
+    nav .lg{display:none}
+    nav .sm{display:inline}
+    nav{gap:16px}
+    nav button{font-size:10px;letter-spacing:.14em}
+    .setting{align-items:flex-start}
+    .setting-label{flex:1 0 100%}
+    .settings-extra{margin-left:0}
+    .time{font-size:80px}
+    .time.long{font-size:64px}
+  }
+  @media (max-width:420px){
+    .ring-wrap{width:min(78vw,280px);height:min(78vw,280px)}
+    .time{font-size:68px}
+    .time.long{font-size:54px}
+    .choice h2{font-size:36px}
+    .stat b{font-size:34px}
+    .presets button{padding:8px 10px;font-size:18px}
+    .presets button.active::after{left:10px;right:10px}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="wordmark">Flow <em>Focus</em><small>таймер входа в поток</small></div>
+    <nav>
+      <button id="soundToggle" aria-label="Настройки звука"><span class="lg">Настройки звука</span><span class="sm" aria-hidden="true">Звук</span></button>
+      <button id="statsBtn">Статистика</button>
+    </nav>
+  </header>
+
+  <!-- ======= ТАЙМЕР ======= -->
+  <section class="timer-section" id="timerSection">
+    <div class="state-line" id="stateLine">Готов войти в поток?</div>
+
+    <div class="ring-wrap" id="ringWrap">
+      <svg width="300" height="300" viewBox="0 0 300 300">
+        <circle class="ring-track" cx="150" cy="150" r="142" fill="none" stroke-width="1"/>
+        <circle class="ring-prog" id="ringProg" cx="150" cy="150" r="142" fill="none" stroke-width="2"
+                stroke-dasharray="892.2" stroke-dashoffset="0"/>
+      </svg>
+      <div class="ring-center">
+        <div class="time" id="timeDisplay">15<span class="colon">:</span>00</div>
+        <div class="chain-line" id="chainLine">цепочка потока · ×2</div>
+      </div>
+    </div>
+
+    <div class="sub-line" id="subLine">нажми «Начать» — и просто начни</div>
+
+    <div id="focusSetup">
+      <div class="presets" id="focusPresets"></div>
+      <div class="own">
+        <span>или своё время</span>
+        <input type="number" id="fMin" min="0" max="180" inputmode="numeric" placeholder="—" aria-label="минуты фокуса">
+        <span class="unit">мин</span>
+        <input type="number" id="fSec" min="0" max="59" inputmode="numeric" placeholder="—" aria-label="секунды фокуса">
+        <span class="unit">сек</span>
+        <button id="fApply" data-snd="confirm">задать</button>
+      </div>
+      <div class="own-hint" id="fHint" role="status"></div>
+      <div class="presets-note">15 минут — достаточно, чтобы втянуться. Дальше решишь по состоянию.</div>
+    </div>
+
+    <!-- пауза -->
+    <div class="pause-panel" id="pausePanel">
+      <p class="pause-q" id="pauseQ">Короткая пауза во время сессии? На сколько минут поставить?</p>
+      <div class="presets" id="pausePresets"></div>
+      <div class="own">
+        <span>или своё</span>
+        <input type="number" id="pMin" min="0" max="180" inputmode="numeric" placeholder="—" aria-label="минуты паузы">
+        <span class="unit">мин</span>
+        <input type="number" id="pSec" min="0" max="59" inputmode="numeric" placeholder="—" aria-label="секунды паузы">
+        <span class="unit">сек</span>
+        <button id="pApply" data-snd="confirm">поставить</button>
+      </div>
+      <div class="own-hint" id="pHint" role="status"></div>
+      <div class="pause-status" id="pauseStatus"></div>
+    </div>
+
+    <div class="controls" id="mainControls">
+      <button class="btn" id="startBtn" data-snd="confirm">Начать</button>
+      <button class="btn ghost" id="pauseBtn" data-snd="tap" disabled>Пауза</button>
+      <button class="btn text" id="endEarlyBtn" data-snd="tap" hidden>Завершить сейчас</button>
+      <button class="btn text" id="endBreakBtn" data-snd="tap" hidden>Завершить перерыв</button>
+    </div>
+  </section>
+
+  <!-- ======= ЗВУК ======= -->
+  <section class="sound-panel" id="soundPanel">
+    <div class="kicker">Звук</div>
+
+    <div class="setting">
+      <span class="setting-label">Общая громкость</span>
+      <input type="range" class="range master" id="masterVol" min="0" max="100" value="80" aria-label="общая громкость">
+      <span class="vol-val" id="masterVal">80%</span>
+    </div>
+
+    <div class="setting">
+      <span class="setting-label">Сигнал окончания</span>
+      <div class="opts" id="alarmOpts"></div>
+      <div class="settings-extra">
+        <input type="range" class="range" id="alarmVol" min="0" max="100" value="75" aria-label="громкость сигнала">
+        <span class="vol-val" id="alarmVal">75%</span>
+        <button class="preview" id="previewAlarm" data-snd="tap">послушать</button>
+      </div>
+    </div>
+
+    <div class="setting">
+      <span class="setting-label">Фон в фокусе</span>
+      <div class="opts" id="ambientOpts"></div>
+      <div class="settings-extra">
+        <input type="range" class="range" id="ambientVol" min="0" max="100" value="30" aria-label="громкость фона">
+        <span class="vol-val" id="ambientVal">30%</span>
+        <button class="preview" id="previewAmbient" data-snd="tap">послушать</button>
+      </div>
+    </div>
+
+    <p class="sound-note">Колокол, чаша, дерево, сигнал и четыре фоновых шума — записи, а не синтез. Плюс короткие звуки на нажатия. Всё лежит локально и играет без интернета.</p>
+  </section>
+
+  <!-- ======= ВЫБОР ПОСЛЕ СЕССИИ ======= -->
+  <section class="choice" id="choiceBlock">
+    <h2 id="choiceTitle">Ты в <em>потоке</em></h2>
+    <p class="lede" id="choiceText">15 минут позади. Состояние потока хрупкое — не разрывай его принудительным перерывом. Продолжить или отдохнуть — решаешь ты.</p>
+    <div class="controls">
+      <button class="btn" id="continueBtn" data-snd="confirm">Продолжить · ещё 15 мин</button>
+      <button class="btn ghost" id="toBreakBtn" data-snd="tap">Взять перерыв</button>
+      <button class="btn text" id="finishBtn" data-snd="tap">Закончить на сегодня</button>
+    </div>
+  </section>
+
+  <!-- ======= ПЕРЕРЫВ ======= -->
+  <section class="break-setup" id="breakSetup">
+    <h2>Перерыв — <em>сколько отдыхать?</em></h2>
+    <div class="presets" id="breakPresets"></div>
+    <div class="own">
+      <input type="number" id="bMin" min="0" max="180" inputmode="numeric" placeholder="—" aria-label="минуты перерыва">
+      <span class="unit">мин</span>
+      <input type="number" id="bSec" min="0" max="59" inputmode="numeric" placeholder="—" aria-label="секунды перерыва">
+      <span class="unit">сек</span>
+      <button id="breakCustomBtn" data-snd="confirm">задать</button>
+    </div>
+    <div class="own-hint" id="bHint" role="status"></div>
+    <div class="break-note">Перерыв — не наказание и не награда. Это перезагрузка: встань, потянись, посмотри в окно. По умолчанию — 30 минут, но выбираешь ты.</div>
+  </section>
+
+  <!-- ======= ЗАДАЧИ ======= -->
+  <section class="tasks">
+    <div class="kicker">Задачи</div>
+    <div class="task-input-row">
+      <input type="text" id="taskInput" placeholder="Что крутится в голове? Выпиши — и забудь на время фокуса…" maxlength="90">
+      <button id="addTaskBtn" data-snd="confirm">Добавить</button>
+    </div>
+    <div id="taskList"></div>
+    <div class="tasks-foot">
+      <em id="finishAt"></em>
+      <button class="linkbtn" id="clearDoneBtn" data-snd="remove" hidden>убрать сделанные</button>
+    </div>
+  </section>
+
+  <!-- ======= СТАТИСТИКА ======= -->
+  <section class="stats" id="statsCard">
+    <div class="kicker">Между сессиями</div>
+    <div class="stats-grid">
+      <div class="stat"><b id="stSessions">0</b><span>сессий сегодня</span></div>
+      <div class="stat"><b id="stMinutes">0</b><span>минут в потоке</span></div>
+      <div class="stat"><b id="stChain">0</b><span>лучшая цепочка</span></div>
+    </div>
+    <div class="chart" id="chart"></div>
+    <div class="chart-foot">
+      <span>минуты фокуса за последние семь дней</span>
+      <button class="linkbtn" id="exportBtn" data-snd="tap">экспорт CSV</button>
+    </div>
+    <div class="totals" id="totals"></div>
+  </section>
+
+  <footer>
+    <span>Flow Focus — таймер для начала, а не для контроля</span>
+    <div>
+      <span><kbd>пробел</kbd> старт / пауза</span>
+      <span><kbd>1</kbd>–<kbd>7</kbd> пресеты</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+/* ============================================================
+   Flow Focus — таймер = ритуал входа в поток, а не клетка.
+   После сессии НЕТ принудительного перерыва — только выбор.
+   Время считается по меткам времени, а не по тикам setInterval:
+   в фоновой вкладке таймер не врёт.
+   ============================================================ */
+
+const FOCUS_PRESETS = [5, 10, 15, 20, 25, 30, 45];
+const BREAK_PRESETS = [5, 10, 15, 20, 30, 45];
+const PAUSE_PRESETS = [[60, '1'], [180, '3'], [300, '5'], [600, '10'], [900, '15']];
+const DEFAULT_FOCUS = 15 * 60;
+const DEFAULT_BREAK = 30 * 60;
+const MIN_DURATION = 15;        // секунд — меньше просто нет смысла
+const MAX_DURATION = 3 * 60 * 60;
+const CIRC = 892.2;             // 2π·142
+
+const ALARMS = {
+  bell:   { label: 'колокол', file: 'assets/audio/bell.mp3' },
+  chime:  { label: 'чаша',    file: 'assets/audio/chime.mp3' },
+  wood:   { label: 'дерево',  file: 'assets/audio/wood.mp3' },
+  signal: { label: 'сигнал',  file: 'assets/audio/signal.mp3' },
+};
+const AMBIENTS = {
+  none:  { label: 'нет' },
+  rain:  { label: 'дождь',     file: 'assets/audio/rain.mp3' },
+  cafe:  { label: 'кафе',      file: 'assets/audio/cafe.mp3' },
+  brown: { label: 'кор. шум',  file: 'assets/audio/brown.mp3' },
+  white: { label: 'белый шум', file: 'assets/audio/white.mp3' },
+};
+const UI_SOUNDS = {
+  tap:     'assets/audio/ui-tap.mp3',
+  select:  'assets/audio/ui-select.mp3',
+  confirm: 'assets/audio/ui-confirm.mp3',
+  toggle:  'assets/audio/ui-toggle.mp3',
+  remove:  'assets/audio/ui-remove.mp3',
+};
+
+const $ = id => document.getElementById(id);
+const els = {
+  stateLine: $('stateLine'), time: $('timeDisplay'), sub: $('subLine'),
+  ring: $('ringProg'), ringWrap: $('ringWrap'), chain: $('chainLine'),
+  focusPresets: $('focusPresets'), breakPresets: $('breakPresets'),
+  focusSetup: $('focusSetup'), timerSection: $('timerSection'),
+  fMin: $('fMin'), fSec: $('fSec'), fApply: $('fApply'), fHint: $('fHint'),
+  choice: $('choiceBlock'), breakSetup: $('breakSetup'),
+  start: $('startBtn'), pause: $('pauseBtn'),
+  endEarly: $('endEarlyBtn'), endBreak: $('endBreakBtn'),
+  continueBtn: $('continueBtn'), toBreakBtn: $('toBreakBtn'), finishBtn: $('finishBtn'),
+  bMin: $('bMin'), bSec: $('bSec'), breakCustomBtn: $('breakCustomBtn'), bHint: $('bHint'),
+  pausePanel: $('pausePanel'), pauseQ: $('pauseQ'), pausePresets: $('pausePresets'), pauseStatus: $('pauseStatus'),
+  pMin: $('pMin'), pSec: $('pSec'), pApply: $('pApply'), pHint: $('pHint'),
+  soundToggle: $('soundToggle'), soundPanel: $('soundPanel'),
+  alarmOpts: $('alarmOpts'), ambientOpts: $('ambientOpts'),
+  masterVol: $('masterVol'), masterVal: $('masterVal'),
+  alarmVol: $('alarmVol'), alarmVal: $('alarmVal'),
+  ambientVol: $('ambientVol'), ambientVal: $('ambientVal'),
+  previewAlarm: $('previewAlarm'), previewAmbient: $('previewAmbient'),
+  statsBtn: $('statsBtn'), statsCard: $('statsCard'),
+  taskInput: $('taskInput'), addTaskBtn: $('addTaskBtn'), taskList: $('taskList'),
+  finishAt: $('finishAt'), clearDoneBtn: $('clearDoneBtn'),
+  stSessions: $('stSessions'), stMinutes: $('stMinutes'), stChain: $('stChain'),
+  chart: $('chart'), totals: $('totals'), exportBtn: $('exportBtn'),
+};
+
+/* ---------- состояние ---------- */
+const S = {
+  mode: 'idle',            // idle | focus | choice | breakSetup | break
+  running: false,
+  paused: false,
+  focusSec: DEFAULT_FOCUS,
+  breakSec: DEFAULT_BREAK,
+  totalSec: DEFAULT_FOCUS,
+  leftSec: DEFAULT_FOCUS,
+  endAt: null,             // когда закончится сессия (мс)
+  pauseEndAt: null,        // когда закончится пауза (мс), null = бессрочно
+  pauseLeft: null,
+  pauseEnded: false,
+  pauseChosen: 'indef',
+  chain: 0,
+  masterVol: 0.8,          // общая громкость; 0 = выключено
+  sound: true,             // = masterVol > 0
+  alarm: 'bell',
+  alarmVol: 0.75,
+  ambient: 'none',
+  ambientVol: 0.30,
+};
+
+/* ---------- хранилище ---------- */
+const store = {
+  load() { try { return JSON.parse(localStorage.getItem('flowfocus') || '{}'); } catch { return {}; } },
+  save(d) { try { localStorage.setItem('flowfocus', JSON.stringify(d)); } catch {} }
+};
+let data = store.load();
+data.history = data.history || {};      // 'YYYY-MM-DD': { sessions, seconds }
+data.log = data.log || [];              // [{ date, time, seconds, kind }]
+data.bestChain = data.bestChain || 0;
+data.tasks = data.tasks || [];
+data.settings = data.settings || {};
+data.session = data.session || null;
+
+/* миграция старых данных: минуты → секунды */
+Object.keys(data.history).forEach(k => {
+  const h = data.history[k];
+  if (!h) return;
+  if (typeof h.seconds !== 'number') h.seconds = Math.round((h.minutes || 0) * 60);
+  delete h.minutes;
+});
+data.tasks.forEach(t => {
+  if (typeof t.est !== 'number' || t.est < 1) t.est = 1;
+  if (typeof t.sessions !== 'number') t.sessions = 0;
+});
+/* миграция настроек: focusMin/breakMin → секунды */
+const st = data.settings;
+if (typeof st.focusSec !== 'number' && st.focusMin) st.focusSec = st.focusMin * 60;
+if (typeof st.breakSec !== 'number' && st.breakMin) st.breakSec = st.breakMin * 60;
+if (typeof st.masterVol === 'number') S.masterVol = Math.max(0, Math.min(1, st.masterVol));
+else if (st.sound === false) S.masterVol = 0;      // старая настройка «звук выкл»
+S.sound = S.masterVol > 0;
+if (st.alarm && ALARMS[st.alarm]) S.alarm = st.alarm;
+if (typeof st.alarmVol === 'number') S.alarmVol = st.alarmVol;
+if (st.ambient && AMBIENTS[st.ambient]) S.ambient = st.ambient;
+if (typeof st.ambientVol === 'number') S.ambientVol = st.ambientVol;
+if (typeof st.focusSec === 'number' && st.focusSec >= MIN_DURATION) S.focusSec = st.focusSec;
+if (typeof st.breakSec === 'number' && st.breakSec >= MIN_DURATION) S.breakSec = st.breakSec;
+S.totalSec = S.focusSec;
+S.leftSec = S.focusSec;
+
+/* цепочка живёт не дольше 6 часов — иначе «серия» врёт */
+if (data.chainAt && Date.now() - data.chainAt > 6 * 3600e3) data.chain = 0;
+S.chain = data.chain || 0;
+
+let uiSoundCount = 0;
+function persist() {
+  data.settings = {
+    masterVol: S.masterVol, alarm: S.alarm, alarmVol: S.alarmVol,
+    ambient: S.ambient, ambientVol: S.ambientVol,
+    focusSec: S.focusSec, breakSec: S.breakSec,
+  };
+  data.chain = S.chain;
+  store.save(data);
+}
+
+const pad2 = n => String(n).padStart(2, '0');
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const timeKey = () => { const d = new Date(); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+const clock = sec => `${pad2(Math.floor(sec / 60))}:${pad2(sec % 60)}`;
+
+/* человеческая длительность: 45 с / 15 мин / 1 ч 20 мин */
+function humanSec(sec) {
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  if (h) return m ? `${h} ч ${m} мин` : `${h} ч`;
+  if (m && s) return `${m} мин ${s} с`;
+  if (m) return `${m} мин`;
+  return `${s} с`;
+}
+function plural(n, one, few, many) {
+  const a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return many;
+  if (b > 1 && b < 5) return few;
+  if (b === 1) return one;
+  return many;
+}
+
+function recordSession(seconds, kind) {
+  const k = dayKey();
+  data.history[k] = data.history[k] || { sessions: 0, seconds: 0 };
+  data.history[k].sessions += 1;
+  data.history[k].seconds += Math.round(seconds);
+  data.log.push({ date: k, time: timeKey(), seconds: Math.round(seconds), kind: kind || '' });
+  if (data.log.length > 4000) data.log = data.log.slice(-4000);
+  bumpActiveTask();
+  persist();
+  renderStats();
+  renderTasks();
+}
+
+function activeTask() { return data.tasks.find(t => !t.done) || null; }
+function bumpActiveTask() {
+  const t = activeTask();
+  if (t) t.sessions = (t.sessions || 0) + 1;
+}
+
+/* ============================================================
+   ЗВУК — записи через Web Audio. Буферы декодируются один раз.
+   ============================================================ */
+const audio = {
+  ctx: null, buffers: {}, ambSrc: null, ambGain: null, ambName: 'none',
+  ambToken: 0, previewTimer: null,
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      this.ctx = new AC();
+    }
+    if (!this.master) {                 // общий регулятор громкости
+      this.master = this.ctx.createGain();
+      this.master.gain.value = S.masterVol;
+      this.master.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  setMaster(v) {
+    if (!this.ctx || !this.master) return;
+    const t = this.ctx.currentTime, g = this.master.gain;
+    try {
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(g.value, t);
+      g.linearRampToValueAtTime(v, t + 0.12);
+    } catch (e) { g.value = v; }
+  },
+  async load(name, file) {
+    if (this.buffers[name]) return this.buffers[name];
+    const ctx = this.ensure();
+    if (!ctx) throw new Error('no audio');
+    const res = await fetch(file);
+    if (!res.ok) throw new Error('fetch ' + res.status);
+    const arr = await res.arrayBuffer();
+    const buf = await new Promise((ok, fail) => {
+      const p = ctx.decodeAudioData(arr, ok, fail);
+      if (p && p.then) p.then(ok, fail);
+    });
+    this.buffers[name] = buf;
+    return buf;
+  },
+  preloadUI() {
+    if (this._uiPreloaded) return;
+    this._uiPreloaded = true;
+    Object.keys(UI_SOUNDS).forEach(k => this.load('ui:' + k, UI_SOUNDS[k]).catch(() => {}));
+  },
+  async playUI(kind) {
+    if (!S.sound || kind === 'none') return;
+    const file = UI_SOUNDS[kind] || UI_SOUNDS.tap;
+    try {
+      const buf = await this.load('ui:' + kind, file);
+      const ctx = this.ctx;
+      const src = ctx.createBufferSource(), g = ctx.createGain();
+      g.gain.value = 0.5;
+      src.buffer = buf;
+      src.connect(g).connect(audio.master || ctx.destination);
+      src.start();
+    } catch (e) { /* тихо: интерфейс не должен ломаться из-за звука */ }
+  },
+  async playAlarm(key, vol) {
+    if (!S.sound) return;
+    const def = ALARMS[key];
+    if (!def) return;
+    try {
+      const buf = await this.load('alarm:' + key, def.file);
+      const ctx = this.ctx;
+      const src = ctx.createBufferSource(), g = ctx.createGain();
+      g.gain.value = vol;
+      src.buffer = buf;
+      src.connect(g).connect(audio.master || ctx.destination);
+      src.start();
+    } catch (e) {
+      fallbackBell(vol);           // если файл не открылся (например, file://)
+    }
+  },
+  /* Каждое переключение получает токен: если пока грузился новый звук
+     пользователь выбрал другой (или нажал паузу), устаревший не заиграет. */
+  async setAmbient(name, vol, fade = 1.4) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const token = ++this.ambToken;
+    if (this.ambSrc && this.ambName === name) {
+      this.ambGain.gain.linearRampToValueAtTime(vol, ctx.currentTime + 0.4);
+      return;
+    }
+    this._fadeCurrent(0.7);            // предыдущий гасим всегда
+    this.ambName = name;
+    if (name === 'none' || !AMBIENTS[name] || !AMBIENTS[name].file) return;
+    try {
+      const buf = await this.load('amb:' + name, AMBIENTS[name].file);
+      if (token !== this.ambToken) return;   // выбор уже сменился
+      const src = ctx.createBufferSource(), g = ctx.createGain();
+      g.gain.value = 0;
+      src.buffer = buf;
+      src.loop = true;
+      src.connect(g).connect(this.master || ctx.destination);
+      src.start();
+      g.gain.linearRampToValueAtTime(vol, ctx.currentTime + fade);
+      this.ambSrc = src;
+      this.ambGain = g;
+    } catch (e) {
+      this.ambSrc = null; this.ambGain = null;
+    }
+  },
+  _fadeCurrent(fade = 0.8) {
+    if (this.previewTimer) { clearTimeout(this.previewTimer); this.previewTimer = null; }
+    if (!this.ambSrc) return;
+    const ctx = this.ctx, src = this.ambSrc, g = this.ambGain;
+    const t = ctx.currentTime;
+    this.ambSrc = null; this.ambGain = null;   // ссылку снимаем сразу, но источник гасим плавно
+    try {
+      g.gain.cancelScheduledValues(t);
+      g.gain.setValueAtTime(g.gain.value, t);
+      g.gain.linearRampToValueAtTime(0, t + fade);
+      src.stop(t + fade + 0.05);
+    } catch (e) {}
+  },
+  stopAmbient(fade = 0.8) {
+    this.ambToken++;                    // отменяем и незавершённые загрузки
+    this._fadeCurrent(fade);
+  },
+  /* предпрослушивание: ровно один трек, ровно один таймер */
+  previewAmbient(name, ms = 5000) {
+    this.setAmbient(name, S.ambientVol, 0.8);
+    if (this.previewTimer) clearTimeout(this.previewTimer);
+    this.previewTimer = setTimeout(() => {
+      this.previewTimer = null;
+      if (S.mode === 'focus' && S.running && S.ambient !== 'none') {
+        this.setAmbient(S.ambient, S.ambientVol, 0.8);   // возвращаем фон сессии
+      } else {
+        this.stopAmbient(0.8);
+      }
+    }, ms);
+  }
+};
+
+function fallbackBell(vol = 0.7) {
+  const ctx = audio.ensure();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  [[1, 1], [2.02, 0.5], [2.94, 0.26], [4.2, 0.12]].forEach(([mult, amp]) => {
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 659.25 * mult;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol * amp * 0.28, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 3.2);
+    osc.connect(g).connect(audio.master || ctx.destination);
+    osc.start(t); osc.stop(t + 3.3);
+  });
+}
+
+/* ============================================================
+   ОТРИСОВКА
+   ============================================================ */
+function draw() {
+  const m = Math.floor(S.leftSec / 60), s = S.leftSec % 60;
+  const html = pad2(m) + '<span class="colon">:</span>' + pad2(s);
+  if (els.time.innerHTML !== html) els.time.innerHTML = html;
+  els.time.classList.toggle('long', m >= 100);
+  const p = S.totalSec ? S.leftSec / S.totalSec : 0;
+  els.ring.style.strokeDashoffset = CIRC * (1 - p);
+  updateTitle(m, s);
+}
+function updateTitle(m, s) {
+  const base = 'Flow Focus — таймер входа в поток';
+  if (S.paused) { document.title = `${clock(S.leftSec)} · пауза`; return; }
+  if (!S.running || S.mode === 'idle' || S.mode === 'choice' || S.mode === 'breakSetup') {
+    document.title = base;
+    return;
+  }
+  document.title = `${pad2(m)}:${pad2(s)} · ${S.mode === 'break' ? 'перерыв' : 'поток'}`;
+}
+function setLine(text, cls) {
+  els.stateLine.textContent = text;
+  els.stateLine.className = 'state-line ' + (cls || '');
+}
+function setMode(mode) {
+  S.mode = mode;
+  const isBreak = mode === 'break';
+  document.body.classList.toggle('break-mode', isBreak || mode === 'breakSetup');
+  els.ringWrap.classList.toggle('flowing', mode === 'focus' && S.running);
+  els.timerSection.style.display = (mode === 'choice' || mode === 'breakSetup') ? 'none' : 'block';
+  els.choice.classList.toggle('show', mode === 'choice');
+  els.breakSetup.classList.toggle('show', mode === 'breakSetup');
+  els.focusSetup.style.display = mode === 'idle' ? 'block' : 'none';
+  els.pausePanel.classList.toggle('show', S.paused);
+
+  els.start.disabled = S.running;
+  els.pause.disabled = !S.running;
+  els.endEarly.hidden = !(mode === 'focus' && (S.running || S.paused));
+  els.endBreak.hidden = !(mode === 'break' && (S.running || S.paused));
+  els.start.textContent = S.paused ? 'Вернуться' : (isBreak ? 'Начать перерыв' : 'Начать');
+  els.chain.classList.toggle('show', S.chain >= 2);
+  els.chain.textContent = 'цепочка потока · ×' + S.chain;
+  draw();
+}
+
+/* ============================================================
+   СЕССИЯ И ПАУЗА
+   ============================================================ */
+function saveSession() {
+  data.session = {
+    mode: S.mode, totalSec: S.totalSec, leftSec: S.leftSec,
+    running: S.running, paused: S.paused,
+    endAt: S.endAt, pauseEndAt: S.pauseEndAt, pauseChosen: S.pauseChosen, chain: S.chain,
+  };
+  store.save(data);
+}
+function clearSession() {
+  data.session = null;
+  store.save(data);
+}
+
+function beginRunning(mode) {
+  S.mode = mode;
+  S.running = true;
+  S.paused = false;
+  S.pauseEndAt = null;
+  S.pauseLeft = null;
+  S.pauseEnded = false;
+  S.endAt = Date.now() + S.leftSec * 1000;
+  setMode(mode);
+  if (mode === 'break') {
+    setLine('Перерыв — перезагружайся', 'break');
+    els.sub.textContent = 'отдохни по-настоящему';
+    syncAmbient(false);
+  } else {
+    setLine('В потоке…', 'focus');
+    els.sub.textContent = 'не думай о времени — думай о задаче';
+    syncAmbient(true);
+  }
+  saveSession();
+  draw();
+}
+
+function startTimer() {
+  if (S.running) return;
+  if (S.paused) return resumeTimer();
+  beginRunning(S.mode === 'break' ? 'break' : 'focus');
+}
+
+function pauseTimer() {
+  if (!S.running) return;
+  /* фиксируем остаток по метке времени — тики не важны */
+  S.leftSec = Math.max(1, Math.ceil((S.endAt - Date.now()) / 1000));
+  S.running = false;
+  S.paused = true;
+  S.pauseEndAt = null;
+  S.pauseLeft = null;
+  S.pauseEnded = false;
+  S.pauseChosen = 'indef';
+  els.pauseQ.textContent = S.mode === 'break'
+    ? 'Пауза в перерыве? На сколько минут поставить?'
+    : 'Короткая пауза во время сессии? На сколько минут поставить?';
+  syncAmbient(false);                 // на паузе фон замолкает
+  setLine('Пауза', 'pause');
+  els.sub.textContent = 'время сессии не тратится — вернись, когда будешь готов';
+  clearTimeInputs(els.pMin, els.pSec);
+  hint(els.pHint, '');
+  renderPausePresets();
+  renderPauseStatus();
+  setMode(S.mode);
+  saveSession();
+}
+
+function resumeTimer() {
+  if (!S.paused) return;
+  S.paused = false;
+  S.pauseEndAt = null;
+  S.pauseLeft = null;
+  S.pauseEnded = false;
+  S.pauseChosen = 'indef';
+  S.running = true;
+  S.endAt = Date.now() + S.leftSec * 1000;
+  setMode(S.mode);
+  if (S.mode === 'break') {
+    setLine('Перерыв — перезагружайся', 'break');
+    els.sub.textContent = 'отдохни по-настоящему';
+  } else {
+    setLine('В потоке…', 'focus');
+    els.sub.textContent = 'не думай о времени — думай о задаче';
+    syncAmbient(true);
+  }
+  saveSession();
+  draw();
+}
+
+function setPauseDuration(sec) {
+  if (!S.paused) return;
+  S.pauseChosen = sec ? sec : 'indef';
+  if (!sec) {                       // бессрочно
+    S.pauseEndAt = null;
+    S.pauseLeft = null;
+  } else {
+    S.pauseEndAt = Date.now() + sec * 1000;
+    S.pauseLeft = sec;
+  }
+  S.pauseEnded = false;
+  renderPausePresets();
+  renderPauseStatus();
+  saveSession();
+}
+
+function onPauseEnd() {
+  S.pauseEnded = true;
+  S.pauseEndAt = null;
+  S.pauseLeft = 0;
+  if (S.sound) audio.playAlarm(S.alarm, S.alarmVol * 0.85);
+  setLine('Пауза закончилась — возвращайся', 'pause');
+  els.sub.textContent = 'сессия ждёт. Продолжи, когда будешь готов';
+  renderPausePresets();
+  renderPauseStatus();
+  saveSession();
+}
+
+function renderPausePresets() {
+  const box = els.pausePresets;
+  box.innerHTML = '';
+  const options = [['indef', 'бессрочно']].concat(PAUSE_PRESETS.map(([sec, label]) => [String(sec), label]));
+  options.forEach(([key, label], i) => {
+    if (i > 0) {
+      const sep = document.createElement('span');
+      sep.className = 'sep'; sep.textContent = '·';
+      box.appendChild(sep);
+    }
+    const b = document.createElement('button');
+    b.dataset.snd = 'select';
+    b.textContent = label;
+    const chosen = S.pauseChosen || 'indef';
+    const isActive = key === 'indef' ? chosen === 'indef' : Number(key) === chosen;
+    if (isActive) b.classList.add('active');
+    b.onclick = () => setPauseDuration(key === 'indef' ? null : Number(key));
+    box.appendChild(b);
+  });
+}
+
+function renderPauseStatus() {
+  const el = els.pauseStatus;
+  el.classList.remove('timed', 'over');
+  if (S.pauseEnded) {
+    el.classList.add('over');
+    el.textContent = 'пауза окончена · сессия ждёт тебя там же, где остановилась';
+    return;
+  }
+  if (S.pauseEndAt && S.pauseLeft != null) {
+    el.classList.add('timed');
+    el.textContent = `пауза · осталось ${clock(Math.max(0, S.pauseLeft))}`;
+    return;
+  }
+  el.textContent = S.mode === 'break'
+    ? 'бессрочно — перерыв ждёт тебя'
+    : 'бессрочно — сессия ждёт тебя';
+}
+
+function syncAmbient(on) {
+  if (on && S.sound && S.ambient !== 'none') audio.setAmbient(S.ambient, S.ambientVol);
+  else audio.stopAmbient(1.0);
+}
+
+function goIdle(line, sub) {
+  S.running = false;
+  S.paused = false;
+  S.pauseEndAt = null;
+  S.pauseLeft = null;
+  S.pauseEnded = false;
+  S.totalSec = S.focusSec;
+  S.leftSec = S.focusSec;
+  syncAmbient(false);
+  setMode('idle');
+  setLine(line || 'Готов войти в поток?', '');
+  els.sub.textContent = sub || 'нажми «Начать» — и просто начни';
+  clearSession();
+  persist();
+  draw();
+}
+
+function onTimerEnd() {
+  if (S.mode === 'focus') {
+    /* --- фокус завершён: НЕ навязываем перерыв. Предлагаем выбор. --- */
+    S.chain += 1;
+    data.chainAt = Date.now();
+    data.bestChain = Math.max(data.bestChain, S.chain);
+    recordSession(S.totalSec, 'полная');
+    if (S.sound) audio.playAlarm(S.alarm, S.alarmVol);
+    S.running = false;
+    S.paused = false;
+    showChoice(S.totalSec);
+    clearSession();
+  } else if (S.mode === 'break') {
+    if (S.sound) audio.playAlarm(S.alarm, S.alarmVol);
+    S.chain = 0;
+    goIdle('Перерыв окончен', 'готов войти в поток снова?');
+  }
+}
+
+function showChoice(elapsedSec) {
+  const spent = elapsedSec || S.totalSec;
+  const chained = S.chain >= 2;
+  $('choiceTitle').innerHTML = chained ? 'Ты всё ещё в <em>потоке</em>' : 'Ты в <em>потоке</em>';
+  $('choiceText').textContent = chained
+    ? `Цепочка: ${S.chain} сессии подряд без разрыва. Поток держится — продолжай, пока идёт.`
+    : `${humanSec(spent)} позади. Состояние потока хрупкое — не разрывай его принудительным перерывом. Продолжить или отдохнуть — решаешь ты.`;
+  els.continueBtn.textContent = `Продолжить · ещё ${humanSec(S.focusSec)}`;
+  setMode('choice');
+  renderStats();
+  renderTasks();
+}
+
+/* ---------- действия ---------- */
+els.start.onclick = startTimer;
+els.pause.onclick = pauseTimer;
+els.endEarly.onclick = () => {
+  /* работает и на паузе: записываем реально прожитое время */
+  const spent = Math.max(0, S.totalSec - S.leftSec);
+  S.running = false;
+  S.paused = false;
+  S.pauseEndAt = null;
+  syncAmbient(false);
+  if (spent < 15) {                       // меньше 15 секунд — это отмена, а не сессия
+    goIdle('Готов войти в поток?', 'нажми «Начать» — и просто начни');
+    return;
+  }
+  S.chain += 1;
+  data.chainAt = Date.now();
+  data.bestChain = Math.max(data.bestChain, S.chain);
+  recordSession(spent, 'частичная');
+  setLine('Остановился — тоже нормально', '');
+  showChoice(spent);
+  clearSession();
+};
+els.endBreak.onclick = () => {
+  S.chain = 0;
+  goIdle('Перерыв закончен досрочно', 'возвращайся в поток, когда будешь готов');
+};
+els.continueBtn.onclick = () => {          // главный сценарий: не разрывать поток
+  S.totalSec = S.focusSec;
+  S.leftSec = S.focusSec;
+  beginRunning('focus');
+};
+els.toBreakBtn.onclick = () => {           // перерыв — только по желанию
+  setMode('breakSetup');
+  S.totalSec = S.breakSec;
+  S.leftSec = S.breakSec;
+  refreshPresets();
+  draw();
+};
+els.finishBtn.onclick = () => {            // осознанный конец дня
+  S.chain = 0;
+  goIdle('На сегодня — всё', 'хорошего отдыха. Вернёшься — начнём с чистого листа');
+};
+
+/* ============================================================
+   ПРЕСЕТЫ И СВОЁ ВРЕМЯ (минуты + секунды)
+   ============================================================ */
+function renderPresets(container, list, activeSec, onPick) {
+  container.innerHTML = '';
+  list.forEach((m, i) => {
+    if (i > 0) {
+      const sep = document.createElement('span');
+      sep.className = 'sep'; sep.textContent = '·';
+      container.appendChild(sep);
+    }
+    const b = document.createElement('button');
+    b.dataset.snd = 'select';
+    if (m * 60 === activeSec) b.className = 'active';
+    b.textContent = m;
+    b.title = m + ' минут';
+    b.onclick = () => onPick(m);
+    container.appendChild(b);
+  });
+}
+function refreshPresets() {
+  renderPresets(els.focusPresets, FOCUS_PRESETS, S.focusSec, m => {
+    S.focusSec = m * 60;
+    persist();
+    if (S.mode === 'idle') {
+      S.totalSec = S.focusSec;
+      S.leftSec = S.focusSec;
+      els.sub.textContent = 'нажми «Начать» — и просто начни';
+      draw();
+    }
+    clearTimeInputs(els.fMin, els.fSec);
+    refreshPresets();
+    renderFinishAt();
+  });
+  renderPresets(els.breakPresets, BREAK_PRESETS, S.breakSec, m => {
+    S.breakSec = m * 60;
+    persist();
+    if (S.mode === 'breakSetup') {
+      S.totalSec = S.breakSec;
+      S.leftSec = S.breakSec;
+      draw();
+      beginRunning('break');
+    }
+    clearTimeInputs(els.bMin, els.bSec);
+    refreshPresets();
+  });
+}
+function clearTimeInputs(minEl, secEl) { minEl.value = ''; secEl.value = ''; }
+
+function readDuration(minEl, secEl) {
+  const m = parseInt(minEl.value, 10) || 0;
+  const s = parseInt(secEl.value, 10) || 0;
+  return { m, s, total: m * 60 + s };
+}
+function hint(el, text) {
+  el.textContent = text || '';
+  el.classList.toggle('show', !!text);
+  clearTimeout(el._t);
+  if (text) el._t = setTimeout(() => { el.classList.remove('show'); el.textContent = ''; }, 4000);
+}
+
+function applyFocusDuration() {
+  const { m, s, total } = readDuration(els.fMin, els.fSec);
+  if (!total) return hint(els.fHint, 'введи минуты или секунды');
+  if (s > 59) return hint(els.fHint, 'секунды — от 0 до 59');
+  if (total < MIN_DURATION) return hint(els.fHint, 'минимум 15 секунд');
+  if (total > MAX_DURATION) return hint(els.fHint, 'максимум 3 часа');
+  S.focusSec = total;
+  persist();
+  if (S.mode === 'idle') {
+    S.totalSec = total;
+    S.leftSec = total;
+    els.sub.textContent = `${humanSec(total)} — твоё время. Дальше решишь по состоянию.`;
+    draw();
+  }
+  refreshPresets();
+  renderFinishAt();
+  els.fMin.blur(); els.fSec.blur();
+  hint(els.fHint, '');
+}
+function applyBreakDuration() {
+  const { m, s, total } = readDuration(els.bMin, els.bSec);
+  if (!total) return hint(els.bHint, 'введи минуты или секунды');
+  if (s > 59) return hint(els.bHint, 'секунды — от 0 до 59');
+  if (total < MIN_DURATION) return hint(els.bHint, 'минимум 15 секунд');
+  if (total > MAX_DURATION) return hint(els.bHint, 'максимум 3 часа');
+  S.breakSec = total;
+  persist();
+  S.totalSec = total;
+  S.leftSec = total;
+  refreshPresets();
+  beginRunning('break');
+}
+function applyPauseDuration() {
+  if (!S.paused) return;
+  const { m, s, total } = readDuration(els.pMin, els.pSec);
+  if (!total) return hint(els.pHint, 'введи минуты или секунды');
+  if (s > 59) return hint(els.pHint, 'секунды — от 0 до 59');
+  if (total < MIN_DURATION) return hint(els.pHint, 'минимум 15 секунд');
+  if (total > MAX_DURATION) return hint(els.pHint, 'максимум 3 часа');
+  setPauseDuration(total);
+  clearTimeInputs(els.pMin, els.pSec);
+  hint(els.pHint, '');
+  els.pMin.blur(); els.pSec.blur();
+}
+els.pApply.onclick = applyPauseDuration;
+[els.pMin, els.pSec].forEach(el => el.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); applyPauseDuration(); }
+}));
+
+els.fApply.onclick = applyFocusDuration;
+els.breakCustomBtn.onclick = applyBreakDuration;
+[els.fMin, els.fSec].forEach(el => el.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); applyFocusDuration(); }
+}));
+[els.bMin, els.bSec].forEach(el => el.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); applyBreakDuration(); }
+}));
+
+/* ============================================================
+   ЗВУК: панель и настройки
+   ============================================================ */
+function buildOpts(container, entries, snd) {
+  container.innerHTML = '';
+  entries.forEach(([key, label]) => {
+    const b = document.createElement('button');
+    b.dataset.k = key;
+    b.dataset.snd = snd || 'toggle';
+    b.textContent = label;
+    container.appendChild(b);
+  });
+}
+function renderSoundUI() {
+  buildOpts(els.alarmOpts, Object.entries(ALARMS).map(([k, v]) => [k, v.label]), 'none');
+  buildOpts(els.ambientOpts, Object.entries(AMBIENTS).map(([k, v]) => [k, v.label]), 'none');
+  refreshSoundUI();
+}
+function refreshSoundUI() {
+  [...els.alarmOpts.children].forEach(b => b.classList.toggle('active', b.dataset.k === S.alarm));
+  [...els.ambientOpts.children].forEach(b => b.classList.toggle('active', b.dataset.k === S.ambient));
+  els.masterVol.value = Math.round(S.masterVol * 100);
+  els.masterVal.textContent = Math.round(S.masterVol * 100) + '%';
+  els.alarmVol.value = Math.round(S.alarmVol * 100);
+  els.alarmVal.textContent = Math.round(S.alarmVol * 100) + '%';
+  els.ambientVol.value = Math.round(S.ambientVol * 100);
+  els.ambientVal.textContent = Math.round(S.ambientVol * 100) + '%';
+  els.soundToggle.classList.toggle('on', els.soundPanel.classList.contains('show'));
+}
+
+els.masterVol.oninput = () => {
+  const wasMuted = !S.sound;
+  S.masterVol = els.masterVol.value / 100;
+  S.sound = S.masterVol > 0.001;
+  audio.ensure();
+  audio.setMaster(S.masterVol);
+  els.masterVal.textContent = Math.round(S.masterVol * 100) + '%';
+  if (!S.sound) {
+    audio.stopAmbient(0.4);
+  } else if (wasMuted && S.mode === 'focus' && S.running) {
+    syncAmbient(true);              // вернули звук — возвращаем и фон
+  }
+  persist();
+};
+els.alarmOpts.onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  S.alarm = b.dataset.k;
+  persist();
+  refreshSoundUI();
+  if (S.sound) audio.playAlarm(S.alarm, S.alarmVol);
+};
+els.ambientOpts.onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  S.ambient = b.dataset.k;
+  persist();
+  refreshSoundUI();
+  if (!S.sound) return;
+  if (S.ambient === 'none') return audio.stopAmbient(0.6);
+  if (S.mode === 'focus' && S.running) return audio.setAmbient(S.ambient, S.ambientVol);
+  audio.previewAmbient(S.ambient, 3200);
+};
+els.soundToggle.onclick = () => {
+  const open = els.soundPanel.classList.toggle('show');
+  els.soundToggle.classList.toggle('on', open);
+  if (open) { audio.ensure(); audio.preloadUI(); }
+};
+els.statsBtn.onclick = () => {
+  renderStats();
+  if (els.statsCard.scrollIntoView) els.statsCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+els.alarmVol.oninput = () => {
+  S.alarmVol = els.alarmVol.value / 100;
+  els.alarmVal.textContent = Math.round(S.alarmVol * 100) + '%';
+  persist();
+};
+els.alarmVol.onchange = () => { if (S.sound) audio.playAlarm(S.alarm, S.alarmVol); };
+els.ambientVol.oninput = () => {
+  S.ambientVol = els.ambientVol.value / 100;
+  els.ambientVal.textContent = Math.round(S.ambientVol * 100) + '%';
+  persist();
+  if (audio.ambSrc) audio.ambGain.gain.linearRampToValueAtTime(S.ambientVol, audio.ctx.currentTime + 0.15);
+};
+els.previewAlarm.onclick = () => { audio.ensure(); audio.playAlarm(S.alarm, S.alarmVol); };
+els.previewAmbient.onclick = () => {
+  audio.ensure();
+  audio.previewAmbient(S.ambient === 'none' ? 'rain' : S.ambient, 5000);
+};
+
+/* ============================================================
+   ЗАДАЧИ
+   ============================================================ */
+function renderTasks() {
+  els.taskList.innerHTML = '';
+  const active = activeTask();
+  if (!data.tasks.length) {
+    els.taskList.innerHTML = '<div class="empty-tasks">Пока пусто. Выпиши всё, что крутится в голове, — и забудь об этом на время фокуса.</div>';
+  }
+  data.tasks.forEach((t, i) => {
+    const row = document.createElement('div');
+    row.className = 'task' + (t.done ? ' done' : '') + (active && active === t ? ' active' : '');
+    row.innerHTML = `
+      <span class="mark"></span>
+      <button class="box" data-snd="toggle" aria-label="готово"></button>
+      <span class="t"></span>
+      <span class="prog"><b class="n"></b>/<input class="est" type="number" min="1" max="20" aria-label="план сессий"></span>
+      <button class="del" data-snd="remove" aria-label="удалить">×</button>`;
+    row.querySelector('.t').textContent = t.text;
+    const est = row.querySelector('.est');
+    est.value = t.est || 1;
+    row.querySelector('.n').textContent = Math.min(t.sessions || 0, t.est || 1);
+    est.onchange = () => {
+      const v = Math.max(1, Math.min(20, parseInt(est.value, 10) || 1));
+      t.est = v; est.value = v;
+      persist(); renderTasks();
+    };
+    est.onclick = () => est.select();
+    row.querySelector('.box').onclick = () => {
+      t.done = !t.done;
+      persist(); renderTasks(); renderStats();
+    };
+    row.querySelector('.del').onclick = () => {
+      data.tasks.splice(i, 1);
+      persist(); renderTasks();
+    };
+    els.taskList.appendChild(row);
+  });
+  els.clearDoneBtn.hidden = !data.tasks.some(t => t.done);
+  renderFinishAt();
+}
+
+function renderFinishAt() {
+  const open = data.tasks.filter(t => !t.done);
+  const remaining = open.reduce((sum, t) => sum + Math.max(0, (t.est || 1) - (t.sessions || 0)), 0);
+  if (!remaining) {
+    els.finishAt.textContent = open.length ? 'план по сессиям выполнен' : '';
+    return;
+  }
+  const end = new Date(Date.now() + remaining * S.focusSec * 1000);
+  els.finishAt.textContent =
+    `${remaining} ${plural(remaining, 'сессия', 'сессии', 'сессий')} × ${humanSec(S.focusSec)} — закончишь к ${pad2(end.getHours())}:${pad2(end.getMinutes())}`;
+}
+
+function addTask() {
+  const v = els.taskInput.value.trim();
+  if (!v) return;
+  data.tasks.push({ text: v, done: false, est: 1, sessions: 0 });
+  persist();
+  els.taskInput.value = '';
+  renderTasks();
+}
+els.addTaskBtn.onclick = addTask;
+els.taskInput.addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
+els.clearDoneBtn.onclick = () => {
+  data.tasks = data.tasks.filter(t => !t.done);
+  persist(); renderTasks(); renderStats();
+};
+
+/* ============================================================
+   СТАТИСТИКА — всегда на экране, копится между сессиями
+   ============================================================ */
+const daySeconds = k => (data.history[k] || {}).seconds || 0;
+const dayMinutes = k => Math.round(daySeconds(k) / 60);
+const daySessions = k => (data.history[k] || {}).sessions || 0;
+
+function renderStats() {
+  const today = dayKey();
+  els.stSessions.textContent = daySessions(today);
+  els.stMinutes.textContent = dayMinutes(today);
+  els.stChain.textContent = data.bestChain;
+
+  const days = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+  const rows = [];
+  let max = 1, weekMinutes = 0;
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const k = dayKey(d);
+    const mins = dayMinutes(k);
+    weekMinutes += mins;
+    rows.push({ label: days[d.getDay()], mins, today: i === 0 });
+    max = Math.max(max, mins);
+  }
+  els.chart.innerHTML = '';
+  rows.forEach(r => {
+    const col = document.createElement('div');
+    col.className = 'bar-col';
+    const bar = document.createElement('div');
+    bar.className = 'bar' + (r.today ? ' today' : '');
+    bar.style.height = Math.max(3, (r.mins / max) * 66) + 'px';
+    bar.title = r.mins + ' мин';
+    const lab = document.createElement('small');
+    lab.textContent = r.label;
+    col.appendChild(bar); col.appendChild(lab);
+    els.chart.appendChild(col);
+  });
+
+  let totalMin = 0, activeDays = 0;
+  Object.keys(data.history).forEach(k => {
+    totalMin += dayMinutes(k);
+    if (daySeconds(k) > 0) activeDays++;
+  });
+
+  let streak = 0;
+  const cursor = new Date();
+  if (!daySeconds(dayKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+  while (daySeconds(dayKey(cursor)) > 0) {
+    streak++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  const totalLabel = totalMin >= 60 ? `${Math.round(totalMin / 6) / 10} ч` : `${totalMin} мин`;
+  els.totals.innerHTML = `
+    <span><b>${weekMinutes}</b> мин за 7 дней</span>
+    <span><b>${streak}</b> ${plural(streak, 'день', 'дня', 'дней')} подряд</span>
+    <span><b>${totalLabel}</b> всего</span>
+    <span><b>${activeDays}</b> ${plural(activeDays, 'день', 'дня', 'дней')} с фокусом</span>`;
+}
+
+els.exportBtn.onclick = () => {
+  const rows = [['date', 'time', 'minutes', 'seconds', 'kind']].concat(
+    data.log.map(e => [e.date, e.time, Math.round((e.seconds || 0) / 60), e.seconds || 0, e.kind || ''])
+  );
+  const csv = rows.map(r => r.join(';')).join('\r\n');
+  const text = '\uFEFF' + csv;
+  const a = document.createElement('a');
+  a.download = 'flow-focus-' + dayKey() + '.csv';
+  try {
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  } catch (e) {
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(text);
+    a.click();
+  }
+};
+
+/* ============================================================
+   ТИКЕР — один на всё, точность по меткам времени
+   ============================================================ */
+let lastPauseShown = null;
+function tick() {
+  if (S.paused) {
+    if (S.pauseEndAt) {
+      const left = Math.max(0, Math.ceil((S.pauseEndAt - Date.now()) / 1000));
+      if (left !== S.pauseLeft) {
+        S.pauseLeft = left;
+        renderPauseStatus();
+      }
+      if (left <= 0) onPauseEnd();
+    }
+    return;
+  }
+  if (!S.running || !S.endAt) return;
+  const left = Math.max(0, Math.ceil((S.endAt - Date.now()) / 1000));
+  if (left !== S.leftSec) {
+    S.leftSec = left;
+    draw();
+  }
+  if (left <= 0) onTimerEnd();
+}
+setInterval(tick, 250);
+
+/* клики: у каждой кнопки свой короткий звук */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  audio.ensure();
+  audio.playUI(b.dataset.snd || 'tap');
+}, true);
+document.addEventListener('pointerdown', () => audio.preloadUI(), { once: true });
+
+/* ============================================================
+   КЛАВИАТУРА
+   ============================================================ */
+document.addEventListener('keydown', e => {
+  if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (S.paused) { audio.playUI('confirm'); resumeTimer(); }
+    else if (S.running) { audio.playUI('tap'); pauseTimer(); }
+    else if (S.mode === 'idle' || S.mode === 'break') { audio.playUI('confirm'); startTimer(); }
+    else if (S.mode === 'breakSetup') { audio.playUI('confirm'); beginRunning('break'); }
+    /* на экране выбора пробел намеренно ничего не делает — чтобы не продлить сессию случайно */
+  } else if ((e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К') && !S.running && !S.paused) {
+    audio.playUI('tap');
+    goIdle('Готов войти в поток?', 'нажми «Начать» — и просто начни');
+  } else if (e.key >= '1' && e.key <= '7' && S.mode === 'idle' && !S.paused) {
+    const m = FOCUS_PRESETS[Number(e.key) - 1];
+    if (m) {
+      audio.playUI('select');
+      S.focusSec = m * 60; persist();
+      S.totalSec = S.focusSec; S.leftSec = S.focusSec;
+      clearTimeInputs(els.fMin, els.fSec);
+      refreshPresets();
+      els.sub.textContent = 'нажми «Начать» — и просто начни';
+      draw();
+    }
+  }
+});
+
+/* ============================================================
+   ВОССТАНОВЛЕНИЕ ПОСЛЕ ПЕРЕЗАГРУЗКИ
+   ============================================================ */
+function restoreSession() {
+  const s = data.session;
+  if (!s || (s.mode !== 'focus' && s.mode !== 'break')) return false;
+  const now = Date.now();
+
+  S.totalSec = s.totalSec;
+  S.chain = s.chain || 0;
+
+  if (s.paused) {
+    S.paused = true;
+    S.running = false;
+    S.leftSec = Math.max(1, s.leftSec || 1);
+    S.pauseEndAt = s.pauseEndAt || null;
+    S.pauseChosen = s.pauseChosen || 'indef';
+    if (S.pauseEndAt && S.pauseEndAt <= now) {
+      S.pauseEnded = true;
+      S.pauseEndAt = null;
+      S.pauseLeft = 0;
+    } else {
+      S.pauseLeft = S.pauseEndAt ? Math.ceil((S.pauseEndAt - now) / 1000) : null;
+    }
+    els.pauseQ.textContent = s.mode === 'break'
+      ? 'Пауза в перерыве? На сколько минут поставить?'
+      : 'Короткая пауза во время сессии? На сколько минут поставить?';
+    setLine(S.pauseEnded ? 'Пауза закончилась — возвращайся' : 'Пауза', 'pause');
+    els.sub.textContent = 'время сессии не тратится — вернись, когда будешь готов';
+    renderPausePresets();
+    renderPauseStatus();
+    setMode(s.mode);
+    return true;
+  }
+
+  const left = Math.ceil((s.endAt - now) / 1000);
+  if (left > 0) {
+    S.leftSec = left;
+    S.endAt = s.endAt;
+    S.running = true;
+    S.paused = false;
+    setMode(s.mode);
+    if (s.mode === 'break') {
+      setLine('Перерыв — перезагружайся', 'break');
+      els.sub.textContent = 'отдохни по-настоящему';
+    } else {
+      setLine('В потоке…', 'focus');
+      els.sub.textContent = 'не думай о времени — думай о задаче';
+      syncAmbient(true);
+    }
+    draw();
+    return true;
+  }
+
+  /* сессия закончилась, пока вкладка была закрыта */
+  if (s.mode === 'focus') {
+    S.running = false; S.paused = false;
+    S.chain = (s.chain || 0) + 1;
+    data.chainAt = Date.now();
+    data.bestChain = Math.max(data.bestChain, S.chain);
+    recordSession(s.totalSec, 'полная');
+    showChoice(s.totalSec);
+  } else {
+    S.chain = 0;
+    goIdle('Перерыв закончился, пока тебя не было', 'готов войти в поток снова?');
+  }
+  clearSession();
+  return true;
+}
+
+/* ============================================================
+   СТАРТ
+   ============================================================ */
+renderSoundUI();
+refreshPresets();
+setMode('idle');
+renderTasks();
+renderStats();
+draw();
+if (!restoreSession()) {
+  setDurationInitial();
+}
+function setDurationInitial() {
+  S.totalSec = S.focusSec;
+  S.leftSec = S.focusSec;
+  draw();
+}
+persist();
+</script>
+</body>
+</html>
