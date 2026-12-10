@@ -149,7 +149,6 @@
     box-shadow:none;
   }
 :root:not([data-theme="editorial"]) .presets .sep{display:none}
-:root:not([data-theme="editorial"]) .presets-note{font-size:12.5px;color:var(--faint);margin-top:12px;min-height:16px}
 :root:not([data-theme="editorial"]) .own{
     display:flex;align-items:center;justify-content:center;gap:8px;
     margin-top:16px;font-size:12.5px;color:var(--faint);flex-wrap:wrap;
@@ -278,21 +277,6 @@
 :root:not([data-theme="editorial"]) .preview:hover{color:var(--ink);border-color:var(--ink)}
 :root:not([data-theme="editorial"]) .sound-note{font-size:11.5px;color:var(--faint);line-height:1.6;margin-top:16px}
 :root:not([data-theme="editorial"]) .tasks{padding:52px 0 0}
-:root:not([data-theme="editorial"]) .task-input-row{
-    display:flex;gap:10px;border:1px solid var(--card-line);border-radius:var(--card-radius);
-    background:var(--card-bg);padding:8px 8px 8px 18px;align-items:center;
-  }
-:root:not([data-theme="editorial"]) .task-input-row input{
-    flex:1;background:none;border:none;outline:none;color:var(--ink);
-    font:400 15px var(--sans);padding:10px 2px;min-width:0;
-  }
-:root:not([data-theme="editorial"]) .task-input-row input::placeholder{color:var(--faint)}
-:root:not([data-theme="editorial"]) .task-input-row button{
-    background:var(--solid-bg);border:1px solid var(--solid-bg);border-radius:var(--btn-radius);
-    color:var(--solid-ink);cursor:pointer;padding:11px 18px;
-    font:700 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;transition:.18s;
-  }
-:root:not([data-theme="editorial"]) .task-input-row button:hover{filter:brightness(1.06)}
 :root:not([data-theme="editorial"]) .task{
     display:flex;align-items:center;gap:12px;padding:14px 16px;margin-top:10px;
     background:var(--card-bg);border:1px solid var(--card-line);border-radius:var(--card-radius);
@@ -311,25 +295,6 @@
 :root:not([data-theme="editorial"]) .task.done .box::after{content:"✓";color:var(--on-accent);font-size:12px;font-weight:700;line-height:1}
 :root:not([data-theme="editorial"]) .task .t{flex:1;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :root:not([data-theme="editorial"]) .task.done .t{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--faint)}
-:root:not([data-theme="editorial"]) .task .prog{
-    display:flex;align-items:baseline;gap:2px;flex:0 0 auto;
-    font-family:var(--serif);font-size:13px;color:var(--faint);font-feature-settings:"tnum" 1;
-  }
-:root:not([data-theme="editorial"]) .task .prog b{font-weight:400;color:var(--muted)}
-:root:not([data-theme="editorial"]) .task.active .prog b{color:var(--accent)}
-:root:not([data-theme="editorial"]) .task .est{
-    width:26px;background:none;border:none;outline:none;text-align:center;
-    font-family:var(--serif);font-size:13px;color:var(--faint);padding:0;
-    border-bottom:1px dashed var(--line-soft);font-feature-settings:"tnum" 1;
-  }
-:root:not([data-theme="editorial"]) .task .est:hover{border-bottom-color:var(--line)}
-:root:not([data-theme="editorial"]) .task .est:focus{border-bottom-color:var(--accent);color:var(--ink)}
-:root:not([data-theme="editorial"]) .task .est::-webkit-outer-spin-button,:root:not([data-theme="editorial"]) .task .est::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-:root:not([data-theme="editorial"]) .task .del{
-    background:none;border:1px solid transparent;border-radius:8px;color:var(--faint);
-    cursor:pointer;font-size:16px;line-height:1;width:26px;height:26px;padding:0;transition:.18s;
-  }
-:root:not([data-theme="editorial"]) .task .del:hover{color:var(--danger);border-color:var(--line)}
 :root:not([data-theme="editorial"]) .empty-tasks{
     font-family:var(--serif);font-style:italic;font-weight:400;font-size:16px;color:var(--faint);
     padding:20px 18px;margin-top:10px;background:var(--card-bg);border:1px dashed var(--card-line);
@@ -501,14 +466,14 @@
 :root:not([data-theme="editorial"])[data-theme="brutal"] body.break-mode .btn:not(.ghost):not(.text){box-shadow:4px 4px 0 #101010}
 :root:not([data-theme="editorial"])[data-theme="brutal"] .btn:hover{transform:translate(2px,2px)}
 :root:not([data-theme="editorial"])[data-theme="brutal"] .btn:active{transform:translate(4px,4px);box-shadow:none}
-:root:not([data-theme="editorial"])[data-theme="brutal"] .presets button,:root:not([data-theme="editorial"])[data-theme="brutal"] .opts button,:root:not([data-theme="editorial"])[data-theme="brutal"] .linkbtn,:root:not([data-theme="editorial"])[data-theme="brutal"] .preview,:root:not([data-theme="editorial"])[data-theme="brutal"] .own button,:root:not([data-theme="editorial"])[data-theme="brutal"] .task-input-row button{border-width:2px}
-:root:not([data-theme="editorial"])[data-theme="brutal"] nav button,:root:not([data-theme="editorial"])[data-theme="brutal"] .theme-card,:root:not([data-theme="editorial"])[data-theme="brutal"] .task .box,:root:not([data-theme="editorial"])[data-theme="brutal"] .task .del{box-shadow:none}
+:root:not([data-theme="editorial"])[data-theme="brutal"] .presets button,:root:not([data-theme="editorial"])[data-theme="brutal"] .opts button,:root:not([data-theme="editorial"])[data-theme="brutal"] .linkbtn,:root:not([data-theme="editorial"])[data-theme="brutal"] .preview,:root:not([data-theme="editorial"])[data-theme="brutal"] .own button,:root:not([data-theme="editorial"])[data-theme="brutal"] .task-add-trigger{border-width:2px}
+:root:not([data-theme="editorial"])[data-theme="brutal"] nav button,:root:not([data-theme="editorial"])[data-theme="brutal"] .theme-card,:root:not([data-theme="editorial"])[data-theme="brutal"] .task .box{box-shadow:none}
 :root:not([data-theme="editorial"])[data-theme="brutal"] .time{font-weight:700}
 :root:not([data-theme="editorial"])[data-theme="brutal"] .state-line{font-style:normal;letter-spacing:.06em}
 :root:not([data-theme="editorial"])[data-theme="brutal"] .choice h2,:root:not([data-theme="editorial"])[data-theme="brutal"] .break-setup h2{font-weight:700;text-transform:uppercase}
 :root:not([data-theme="editorial"])[data-theme="brutal"] .wordmark{font-weight:700}
 :root:not([data-theme="editorial"])[data-theme="brutal"] .wordmark em{font-style:normal;color:var(--ink)}
-:root:not([data-theme="editorial"])[data-theme="brutal"] .setting,:root:not([data-theme="editorial"])[data-theme="brutal"] .task,:root:not([data-theme="editorial"])[data-theme="brutal"] .stats-grid,:root:not([data-theme="editorial"])[data-theme="brutal"] .pause-panel,:root:not([data-theme="editorial"])[data-theme="brutal"] .task-input-row{border-width:2px;box-shadow:4px 4px 0 #101010}
+:root:not([data-theme="editorial"])[data-theme="brutal"] .setting,:root:not([data-theme="editorial"])[data-theme="brutal"] .task,:root:not([data-theme="editorial"])[data-theme="brutal"] .stats-grid,:root:not([data-theme="editorial"])[data-theme="brutal"] .pause-panel{border-width:2px;box-shadow:4px 4px 0 #101010}
 :root:not([data-theme="editorial"])[data-theme="brutal"] .presets button.active,:root:not([data-theme="editorial"])[data-theme="brutal"] .opts button.active{box-shadow:3px 3px 0 #101010}
 :root:not([data-theme="editorial"])[data-theme="brutal"] .bar.today{box-shadow:none}
 :root:not([data-theme="editorial"])[data-theme="terminal"]{
@@ -547,7 +512,7 @@
     --track:rgba(42,38,33,.25); --thumb:#2a2621;
     --radius:10px; --btn-radius:12px; --card-radius:16px; --glow:rgba(191,107,67,.08); --grain:.05; --btn-shadow:none;
   }
-:root:not([data-theme="editorial"])[data-theme="paper"] .setting,:root:not([data-theme="editorial"])[data-theme="paper"] .task,:root:not([data-theme="editorial"])[data-theme="paper"] .stats-grid,:root:not([data-theme="editorial"])[data-theme="paper"] .pause-panel,:root:not([data-theme="editorial"])[data-theme="paper"] .task-input-row{box-shadow:0 4px 20px rgba(42,38,33,.06)}
+:root:not([data-theme="editorial"])[data-theme="paper"] .setting,:root:not([data-theme="editorial"])[data-theme="paper"] .task,:root:not([data-theme="editorial"])[data-theme="paper"] .stats-grid,:root:not([data-theme="editorial"])[data-theme="paper"] .pause-panel{box-shadow:0 4px 20px rgba(42,38,33,.06)}
 :root:not([data-theme="editorial"])[data-theme="paper"] .wordmark em{color:var(--accent)}
 :root:not([data-theme="editorial"])[data-theme="riso"]{
     --bg:#f6f0e2; --ink:#1f1c17; --muted:#6b655a; --faint:#a49b8a;
@@ -730,7 +695,6 @@
 :root[data-theme="editorial"] .presets button.active{color:var(--sel-ink);border-color:var(--sel-line);background:var(--sel-bg)}
 :root[data-theme="editorial"] body.break-mode .presets button.active{border-color:var(--accent-break);background:var(--sel-bg-brk)}
 :root[data-theme="editorial"] .presets .sep{display:none}
-:root[data-theme="editorial"] .presets-note{font-size:12px;color:var(--faint);margin-top:10px;min-height:16px}
 :root[data-theme="editorial"] .own{
     display:flex;align-items:baseline;justify-content:center;gap:8px;
     margin-top:14px;font-size:12.5px;color:var(--faint);flex-wrap:wrap;
@@ -846,18 +810,6 @@
 :root[data-theme="editorial"] .preview:hover{color:var(--ink);border-color:var(--ink)}
 :root[data-theme="editorial"] .sound-note{font-size:11.5px;color:var(--faint);line-height:1.6;margin-top:16px}
 :root[data-theme="editorial"] .tasks{padding:52px 0 0}
-:root[data-theme="editorial"] .task-input-row{display:flex;gap:14px;border-bottom:1px solid var(--line);padding-bottom:2px}
-:root[data-theme="editorial"] .task-input-row input{
-    flex:1;background:none;border:none;outline:none;color:var(--ink);
-    font:400 15px var(--sans);padding:10px 2px;min-width:0;
-  }
-:root[data-theme="editorial"] .task-input-row input::placeholder{color:var(--faint)}
-:root[data-theme="editorial"] .task-input-row button{
-    background:var(--tile-bg);border:1px solid var(--tile-line);border-radius:var(--radius);
-    color:var(--tile-ink);cursor:pointer;padding:8px 12px;margin-bottom:6px;
-    font:600 10.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;transition:.18s;
-  }
-:root[data-theme="editorial"] .task-input-row button:hover{color:var(--ink);border-color:var(--ink)}
 :root[data-theme="editorial"] .task{
     display:flex;align-items:center;gap:12px;padding:12px 2px;
     border-bottom:1px solid var(--line-soft);animation:rise .3s;
@@ -872,25 +824,6 @@
 :root[data-theme="editorial"] .task.done .box{background:var(--accent);border-color:var(--accent)}
 :root[data-theme="editorial"] .task .t{flex:1;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :root[data-theme="editorial"] .task.done .t{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--faint)}
-:root[data-theme="editorial"] .task .prog{
-    display:flex;align-items:baseline;gap:2px;flex:0 0 auto;
-    font-family:var(--serif);font-size:13px;color:var(--faint);font-feature-settings:"tnum" 1;
-  }
-:root[data-theme="editorial"] .task .prog b{font-weight:400;color:var(--muted)}
-:root[data-theme="editorial"] .task.active .prog b{color:var(--accent)}
-:root[data-theme="editorial"] .task .est{
-    width:24px;background:none;border:none;outline:none;text-align:center;
-    font-family:var(--serif);font-size:13px;color:var(--faint);padding:0;
-    border-bottom:1px dashed var(--line-soft);font-feature-settings:"tnum" 1;
-  }
-:root[data-theme="editorial"] .task .est:hover{border-bottom-color:var(--line)}
-:root[data-theme="editorial"] .task .est:focus{border-bottom-color:var(--accent);color:var(--ink)}
-:root[data-theme="editorial"] .task .est::-webkit-outer-spin-button,:root[data-theme="editorial"] .task .est::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-:root[data-theme="editorial"] .task .del{
-    background:none;border:1px solid transparent;border-radius:2px;color:var(--faint);
-    cursor:pointer;font-size:15px;line-height:1;width:22px;height:22px;padding:0;transition:.18s;
-  }
-:root[data-theme="editorial"] .task .del:hover{color:var(--danger);border-color:var(--line)}
 :root[data-theme="editorial"] .empty-tasks{font-family:var(--serif);font-style:italic;font-weight:300;font-size:16px;color:var(--faint);padding:18px 2px}
 :root[data-theme="editorial"] .tasks-foot{
     display:flex;justify-content:space-between;align-items:baseline;gap:16px;
@@ -1044,8 +977,8 @@
 :root[data-theme="editorial"][data-theme="brutal"] .btn{border-width:2px}
 :root[data-theme="editorial"][data-theme="brutal"] .btn:hover{transform:translate(2px,2px)}
 :root[data-theme="editorial"][data-theme="brutal"] .btn:active{transform:translate(4px,4px);box-shadow:none}
-:root[data-theme="editorial"][data-theme="brutal"] .presets button,:root[data-theme="editorial"][data-theme="brutal"] .opts button,:root[data-theme="editorial"][data-theme="brutal"] .linkbtn,:root[data-theme="editorial"][data-theme="brutal"] .preview,:root[data-theme="editorial"][data-theme="brutal"] .own button,:root[data-theme="editorial"][data-theme="brutal"] .task-input-row button{border-width:2px}
-:root[data-theme="editorial"][data-theme="brutal"] nav button,:root[data-theme="editorial"][data-theme="brutal"] .theme-card,:root[data-theme="editorial"][data-theme="brutal"] .task .box,:root[data-theme="editorial"][data-theme="brutal"] .task .del{box-shadow:none}
+:root[data-theme="editorial"][data-theme="brutal"] .presets button,:root[data-theme="editorial"][data-theme="brutal"] .opts button,:root[data-theme="editorial"][data-theme="brutal"] .linkbtn,:root[data-theme="editorial"][data-theme="brutal"] .preview,:root[data-theme="editorial"][data-theme="brutal"] .own button,:root[data-theme="editorial"][data-theme="brutal"] .task-add-trigger{border-width:2px}
+:root[data-theme="editorial"][data-theme="brutal"] nav button,:root[data-theme="editorial"][data-theme="brutal"] .theme-card,:root[data-theme="editorial"][data-theme="brutal"] .task .box{box-shadow:none}
 :root[data-theme="editorial"][data-theme="brutal"] .time{font-weight:700}
 :root[data-theme="editorial"][data-theme="brutal"] .state-line{font-style:normal;letter-spacing:.06em}
 :root[data-theme="editorial"][data-theme="brutal"] .choice h2,:root[data-theme="editorial"][data-theme="brutal"] .break-setup h2{font-weight:700;text-transform:uppercase}
@@ -1150,6 +1083,134 @@
 :root[data-theme="editorial"] .choice h2{font-size:36px}
 :root[data-theme="editorial"] .stat b{font-size:34px}
 :root[data-theme="editorial"] .presets button{padding:8px 10px;font-size:18px}}
+
+/* Вступление не перекрывает таймер и доступно при каждой загрузке. */
+:root .sub-line:empty{display:none}
+:root .intro{
+    display:flex;align-items:flex-start;gap:14px;margin-top:22px;
+    padding:15px 16px;border-left:2px solid var(--accent);background:var(--tile-bg);
+  }
+:root .intro-copy{flex:1;min-width:0}
+:root .intro h2{font:600 11px/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+:root .intro p{margin-top:7px;font:400 14px/1.55 var(--sans);color:var(--ink)}
+:root .intro-dismiss{
+    flex:0 0 auto;width:32px;height:32px;margin:-4px -5px 0 0;
+    background:transparent;border:1px solid transparent;border-radius:var(--radius);
+    color:var(--ink);cursor:pointer;font:400 21px/1 var(--sans);
+  }
+:root .intro-dismiss:hover{color:var(--ink);border-color:var(--line)}
+
+/* Добавление и редактирование задачи: название, рабочие минуты, сохранение или отмена. */
+:root .task-editor-plan{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+:root .task-plan-label,:root .task-editor-label{font:600 12px/1.4 var(--sans);color:var(--ink)}
+:root .task-stepper{display:inline-flex;align-items:center;gap:4px}
+:root .task-stepper button,:root .task-stepper input{
+    height:36px;background:var(--tile-bg);border:1px solid var(--tile-line);
+    border-radius:var(--radius);color:var(--ink);text-align:center;
+  }
+:root .task-stepper button{width:36px;padding:0;cursor:pointer;font:400 19px/1 var(--sans)}
+:root .task-stepper button:hover:not(:disabled){border-color:var(--ink)}
+:root .task-stepper button:disabled{opacity:.4;cursor:default}
+:root .task-stepper input{width:48px;padding:3px;font:400 16px/1 var(--sans);appearance:textfield;-moz-appearance:textfield}
+:root .task-stepper input::-webkit-outer-spin-button,:root .task-stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+:root .task-error{font:400 12px/1.45 var(--sans);color:var(--ink);margin-top:8px;padding-left:8px;border-left:2px solid var(--danger)}
+:root .task-error:empty{display:none}
+:root .task-note{font:400 12px/1.5 var(--sans);color:var(--ink);margin-top:14px}
+
+:root .tasks #taskInput::placeholder{color:var(--ink);opacity:.8}
+:root .tasks > .kicker,:root .tasks #finishAt{color:var(--ink)}
+:root[data-theme="riso"] .tasks #addTaskBtn{color:var(--ink)}
+:root .tasks .task{gap:10px}
+:root .tasks .task .box{width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+:root .tasks .task.done .box::after{content:"✓";color:var(--on-accent);font:700 13px/1 var(--sans)}
+:root .tasks .task .t{
+    background:none;border:0;color:var(--ink);cursor:pointer;text-align:left;
+    padding:8px 0;font-family:var(--sans);line-height:1.35;
+  }
+:root .tasks .task .t:hover{text-decoration:underline;text-underline-offset:3px}
+/* Активная задача — та, которой засчитываются минуты фокуса. */
+:root .tasks .task.active{background:var(--sel-bg);box-shadow:inset 3px 0 0 var(--accent)}
+/* Контраст элементов на сплошном фоне активной строки. */
+:root[data-theme="editor"] .tasks .task.active .t,
+:root[data-theme="swiss"] .tasks .task.active .t{color:var(--on-accent)}
+:root[data-theme="editor"] .tasks .task.active .box,
+:root[data-theme="swiss"] .tasks .task.active .box{border-color:var(--on-accent)}
+:root[data-theme="editor"] .tasks .task.active .task-progress,
+:root[data-theme="editor"] .tasks .task.active .task-edit-trigger{
+    color:var(--on-accent);background:transparent;border-color:rgba(244,244,245,.55);
+  }
+:root[data-theme="editor"] .tasks .task.active .task-progress:hover,
+:root[data-theme="editor"] .tasks .task.active .task-edit-trigger:hover{background:rgba(255,255,255,.12)}
+:root .task-controls{flex:0 0 auto;display:flex;align-items:center;gap:10px}
+:root .task-progress,:root .task-edit-trigger{
+    flex:0 0 auto;background:var(--tile-bg);border:1px solid var(--tile-line);
+    border-radius:var(--radius);color:var(--ink);cursor:pointer;min-height:36px;
+  }
+:root .task-progress{padding:5px 8px;font:400 13px var(--serif);font-feature-settings:"tnum" 1;white-space:nowrap}
+:root .task-edit-trigger{padding:7px 9px;font:600 10px var(--sans);letter-spacing:.04em}
+:root .task-progress:hover,:root .task-edit-trigger:hover{color:var(--ink);border-color:var(--ink)}
+:root .task-editor{
+    background:var(--panel-bg);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;margin:8px 0 12px;
+  }
+:root .tasks #taskForm{margin:10px 0 12px}
+:root .task-add-trigger{
+    display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:44px;margin-top:10px;
+    background:transparent;border:1px dashed var(--tile-line);border-radius:var(--radius);
+    color:var(--ink);cursor:pointer;font:600 12px/1.4 var(--sans);letter-spacing:.04em;
+  }
+:root .task-add-trigger:hover{border-color:var(--ink)}
+:root .task-add-trigger .plus{font:400 18px/1 var(--sans)}
+/* Экран после сессии: длительность следующей сессии. */
+:root .choice .next-label{display:block;margin-top:6px;font:600 11px/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+:root .choice .next-setup .presets{margin:10px 0 0;gap:6px}
+:root .choice .next-setup .presets button{padding:6px 10px;font-size:15px}
+:root .choice .next-setup .own{margin-top:10px}
+:root .choice .next-setup .own-hint{margin-top:4px}
+/* Подписи и кнопки блока читаются в каждой теме: --faint и --tile-ink в части тем светлее нормы. */
+:root .choice .next-label,
+:root .choice .next-setup .own{color:var(--muted);color:color-mix(in srgb,var(--muted) 60%,var(--ink))}
+:root .choice .next-setup .presets button:not(.active):not(:hover),
+:root .choice .next-setup .own button:not(:hover){color:var(--tile-ink);color:color-mix(in srgb,var(--tile-ink) 60%,var(--ink))}
+:root[data-theme="editor"] .choice .next-setup .own-hint,
+:root[data-theme="brutal"] .choice .next-setup .own-hint,
+:root[data-theme="riso"] .choice .next-setup .own-hint{color:var(--danger);color:color-mix(in srgb,var(--danger) 55%,var(--ink))}
+:root .task-editor-label{display:block;margin-bottom:7px}
+:root .task-editor-title{
+    display:block;width:100%;padding:10px 11px;margin-bottom:15px;
+    background:var(--tile-bg);border:1px solid var(--tile-line);border-radius:var(--radius);
+    color:var(--ink);font:400 16px/1.3 var(--sans);
+  }
+:root .task-editor-plan .task-plan-label{margin:0}
+:root .task-editor-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+:root .task-editor-actions button{
+    min-height:36px;padding:8px 12px;border:1px solid var(--tile-line);border-radius:var(--radius);
+    background:var(--tile-bg);color:var(--ink);cursor:pointer;font:600 11px var(--sans);
+  }
+:root .task-editor-actions button:hover{border-color:var(--ink)}
+:root .task-editor-actions .task-delete{color:var(--ink);border-color:var(--danger);margin-right:auto}
+:root .task-editor-actions .task-save{background:var(--solid-bg);border-color:var(--solid-bg);color:var(--solid-ink)}
+:root[data-theme="riso"] .task-editor-actions .task-save{color:var(--ink)}
+@media(max-width:420px){
+  :root .intro{margin-top:14px;padding:12px}
+  :root .intro p{font-size:13px;line-height:1.45}
+  :root[data-theme] .timer-section{padding-top:24px}
+  :root[data-theme] .timer-section .ring-wrap{width:min(66vw,250px);height:min(66vw,250px);margin:14px auto 4px}
+  :root[data-theme] #focusSetup .presets{gap:5px;margin-top:18px}
+  :root[data-theme] #focusSetup .presets button{padding:6px 8px;font-size:16px}
+  :root[data-theme] #focusSetup .own{gap:5px;margin-top:12px}
+  :root[data-theme] #focusSetup .own input{width:38px;padding:5px 3px}
+  :root[data-theme] #focusSetup .own button{padding:7px 8px}
+  :root[data-theme] .timer-section .controls{margin-top:18px}
+  /* На узком экране прогресс и «Изменить» уходят под название, если ему остаётся меньше 10em. */
+  :root .tasks .task{flex-wrap:wrap;justify-content:flex-end;row-gap:8px}
+  :root .tasks .task .t{flex:1 1 10em}
+}
+@media(max-width:380px){
+  :root .tasks .task{gap:7px}
+  :root .task-controls{gap:7px}
+  :root .task-edit-trigger{padding:7px 6px}
+}
 </style>
 <script>
 /* тема — до первой отрисовки, чтобы не мигало */
@@ -1175,6 +1236,14 @@ try{
     </nav>
   </header>
 
+  <section class="intro" id="intro" aria-labelledby="introTitle">
+    <div class="intro-copy">
+      <h2 id="introTitle">Как работает таймер</h2>
+      <p>Чтобы начать работу, выбери время (по умолчанию — 15 минут) и нажми «Начать». После сессии можно продолжить, взять перерыв или закончить. Перерыв не начинается автоматически.</p>
+    </div>
+    <button class="intro-dismiss" id="introDismiss" type="button" aria-label="Скрыть вступление" title="Скрыть вступление">×</button>
+  </section>
+
   <!-- ======= ТАЙМЕР ======= -->
   <section class="timer-section" id="timerSection">
     <div class="state-line" id="stateLine">Начнём?</div>
@@ -1191,7 +1260,7 @@ try{
       </div>
     </div>
 
-    <div class="sub-line" id="subLine">нажми «Начать» — и просто начни</div>
+    <div class="sub-line" id="subLine"></div>
 
     <div id="focusSetup">
       <div class="presets" id="focusPresets"></div>
@@ -1204,7 +1273,6 @@ try{
         <button id="fApply" data-snd="confirm">задать</button>
       </div>
       <div class="own-hint" id="fHint" role="status"></div>
-      <div class="presets-note">15 минут — достаточно, чтобы втянуться. Дальше решишь по состоянию.</div>
     </div>
 
     <!-- пауза -->
@@ -1270,6 +1338,19 @@ try{
     <p class="lede" id="choiceText">15 минут позади. Продолжить поток или перерыв — решаешь ты.</p>
     <div class="controls">
       <button class="btn" id="continueBtn" data-snd="confirm">Продолжить · ещё 15 мин</button>
+      <div class="next-setup" id="nextSetup">
+        <span class="next-label">Следующая сессия</span>
+        <div class="presets" id="nextPresets"></div>
+        <div class="own">
+          <span>или своё время</span>
+          <input type="number" id="nMin" min="0" max="180" inputmode="numeric" placeholder="—" aria-label="минуты следующей сессии">
+          <span class="unit">мин</span>
+          <input type="number" id="nSec" min="0" max="59" inputmode="numeric" placeholder="—" aria-label="секунды следующей сессии">
+          <span class="unit">сек</span>
+          <button id="nApply" data-snd="confirm">задать</button>
+        </div>
+        <div class="own-hint" id="nHint" role="status"></div>
+      </div>
       <button class="btn ghost" id="toBreakBtn" data-snd="tap">Взять перерыв</button>
       <button class="btn text" id="finishBtn" data-snd="tap">Закончить на сегодня</button>
     </div>
@@ -1293,11 +1374,27 @@ try{
   <!-- ======= ЗАДАЧИ ======= -->
   <section class="tasks">
     <div class="kicker">Задачи</div>
-    <div class="task-input-row">
-      <input type="text" id="taskInput" placeholder="Что крутится в голове? Выпиши — и забудь на время фокуса…" maxlength="90">
-      <button id="addTaskBtn" data-snd="confirm">Добавить</button>
-    </div>
     <div id="taskList"></div>
+    <div class="empty-tasks" id="emptyTasks">Задач пока нет.</div>
+    <form class="task-editor" id="taskForm" aria-label="Новая задача" novalidate hidden>
+      <label class="task-editor-label" for="taskInput">Название задачи</label>
+      <input class="task-editor-title" id="taskInput" type="text" placeholder="Хочешь записать задачи?" maxlength="90" required>
+      <div class="task-editor-plan">
+        <label class="task-plan-label" for="taskEstimate">Рабочие минуты</label>
+        <div class="task-stepper">
+          <button type="button" data-step="-1" data-snd="select" aria-label="Уменьшить рабочие минуты">−</button>
+          <input type="number" id="taskEstimate" min="1" max="999" step="1" value="15" inputmode="numeric" aria-label="Рабочие минуты новой задачи" required>
+          <button type="button" data-step="1" data-snd="select" aria-label="Увеличить рабочие минуты">+</button>
+        </div>
+      </div>
+      <p class="task-error" id="taskAddError" role="status" aria-live="polite"></p>
+      <div class="task-editor-actions">
+        <button type="button" class="task-cancel" id="taskCancel" data-snd="tap">Отмена</button>
+        <button type="submit" class="task-save" id="addTaskBtn" data-snd="confirm">Сохранить</button>
+      </div>
+    </form>
+    <button type="button" class="task-add-trigger" id="addTaskTrigger" data-snd="tap"><span class="plus" aria-hidden="true">+</span>Добавить задачу</button>
+    <p class="task-note" id="taskNote" hidden>Активная задача выбирается кликом по ней — ей засчитываются минуты фокуса.</p>
     <div class="tasks-foot">
       <em id="finishAt"></em>
       <button class="linkbtn" id="clearDoneBtn" data-snd="remove" hidden>убрать сделанные</button>
@@ -1345,6 +1442,8 @@ const DEFAULT_BREAK = 30 * 60;
 const MIN_DURATION = 15;        // секунд — меньше просто нет смысла
 const MAX_DURATION = 3 * 60 * 60;
 const CIRC = 892.2;             // 2π·142
+const TASK_MIN_MIN = 1, TASK_MIN_MAX = 999;   // рабочие минуты задачи
+const TASK_MIN_STEP = 5;                      // шаг кнопок −/+
 
 const ALARMS = {
   bell:   { label: 'колокол', file: 'assets/audio/bell.mp3' },
@@ -1369,11 +1468,13 @@ const UI_SOUNDS = {
 
 const $ = id => document.getElementById(id);
 const els = {
+  intro: $('intro'), introDismiss: $('introDismiss'),
   stateLine: $('stateLine'), time: $('timeDisplay'), sub: $('subLine'),
   ring: $('ringProg'), ringWrap: $('ringWrap'), chain: $('chainLine'),
   focusPresets: $('focusPresets'), breakPresets: $('breakPresets'),
   focusSetup: $('focusSetup'), timerSection: $('timerSection'),
   fMin: $('fMin'), fSec: $('fSec'), fApply: $('fApply'), fHint: $('fHint'),
+  nextPresets: $('nextPresets'), nMin: $('nMin'), nSec: $('nSec'), nApply: $('nApply'), nHint: $('nHint'),
   choice: $('choiceBlock'), breakSetup: $('breakSetup'),
   start: $('startBtn'), pause: $('pauseBtn'),
   endEarly: $('endEarlyBtn'), endBreak: $('endBreakBtn'),
@@ -1388,7 +1489,9 @@ const els = {
   ambientVol: $('ambientVol'), ambientVal: $('ambientVal'),
   previewAlarm: $('previewAlarm'), previewAmbient: $('previewAmbient'),
   statsBtn: $('statsBtn'), statsCard: $('statsCard'),
-  taskInput: $('taskInput'), addTaskBtn: $('addTaskBtn'), taskList: $('taskList'),
+  taskForm: $('taskForm'), taskInput: $('taskInput'), taskEstimate: $('taskEstimate'), taskCancel: $('taskCancel'),
+  addTaskTrigger: $('addTaskTrigger'),
+  taskList: $('taskList'), emptyTasks: $('emptyTasks'), taskNote: $('taskNote'),
   finishAt: $('finishAt'), clearDoneBtn: $('clearDoneBtn'),
   stSessions: $('stSessions'), stMinutes: $('stMinutes'), stChain: $('stChain'),
   chart: $('chart'), totals: $('totals'), exportBtn: $('exportBtn'),
@@ -1404,6 +1507,7 @@ const S = {
   totalSec: DEFAULT_FOCUS,
   leftSec: DEFAULT_FOCUS,
   endAt: null,             // когда закончится сессия (мс)
+  credited: 0,             // сколько секунд текущей сессии уже записано в задачи
   pauseEndAt: null,        // когда закончится пауза (мс), null = бессрочно
   pauseLeft: null,
   pauseEnded: false,
@@ -1437,10 +1541,6 @@ Object.keys(data.history).forEach(k => {
   if (typeof h.seconds !== 'number') h.seconds = Math.round((h.minutes || 0) * 60);
   delete h.minutes;
 });
-data.tasks.forEach(t => {
-  if (typeof t.est !== 'number' || t.est < 1) t.est = 1;
-  if (typeof t.sessions !== 'number') t.sessions = 0;
-});
 /* миграция настроек: focusMin/breakMin → секунды */
 const st = data.settings;
 if (typeof st.focusSec !== 'number' && st.focusMin) st.focusSec = st.focusMin * 60;
@@ -1457,11 +1557,28 @@ if (typeof st.breakSec === 'number' && st.breakSec >= MIN_DURATION) S.breakSec =
 S.totalSec = S.focusSec;
 S.leftSec = S.focusSec;
 
+/* задачи: план и факт хранятся в минутах; старый план в сессиях переносим по текущей длине сессии */
+const sessionMin = Math.max(1, Math.round(S.focusSec / 60));
+data.tasks.forEach(t => {
+  if (!Number.isInteger(t.minutes) || t.minutes < 1) {
+    const est = Number(t.est);
+    t.minutes = (Number.isFinite(est) && est >= 1 ? Math.round(est) : 1) * sessionMin;
+  }
+  t.minutes = Math.min(t.minutes, TASK_MIN_MAX);
+  if (typeof t.spentSec !== 'number' || !Number.isFinite(t.spentSec) || t.spentSec < 0) {
+    const sessions = Number(t.sessions);
+    t.spentSec = (Number.isFinite(sessions) && sessions > 0 ? Math.round(sessions) : 0) * S.focusSec;
+  }
+  delete t.est;
+  delete t.sessions;
+});
+
 /* цепочка живёт не дольше 6 часов — иначе «серия» врёт */
 if (data.chainAt && Date.now() - data.chainAt > 6 * 3600e3) data.chain = 0;
 S.chain = data.chain || 0;
 
 function persist() {
+  normalizeActive();
   data.settings = {
     masterVol: S.masterVol, alarm: S.alarm, alarmVol: S.alarmVol,
     ambient: S.ambient, ambientVol: S.ambientVol,
@@ -1583,16 +1700,56 @@ function recordSession(seconds, kind) {
   data.history[k].seconds += Math.round(seconds);
   data.log.push({ date: k, time: timeKey(), seconds: Math.round(seconds), kind: kind || '' });
   if (data.log.length > 4000) data.log = data.log.slice(-4000);
-  bumpActiveTask();
+  bumpActiveTask(seconds);
   persist();
   renderStats();
   renderTasks();
 }
 
-function activeTask() { return data.tasks.find(t => !t.done) || null; }
-function bumpActiveTask() {
+/* Активная задача — та, на которую нажали. Пока не выбрано, активна первая незавершённая. */
+function normalizeActive() {
+  let found = false;
+  data.tasks.forEach(t => {
+    if (t.done || !t.active || found) delete t.active;
+    else found = true;
+  });
+  if (!found) {
+    const first = data.tasks.find(t => !t.done);
+    if (first) first.active = true;
+  }
+}
+function activeTask() { return data.tasks.find(t => t.active && !t.done) || data.tasks.find(t => !t.done) || null; }
+function nextOpenAfter(index) { return data.tasks.slice(index + 1).find(t => !t.done) || data.tasks.find(t => !t.done) || null; }
+function selectTask(task) {
+  if (task.done || task.active) return;
+  flushLive();                              // набежавшее время остаётся прежней задаче
+  data.tasks.forEach(t => { delete t.active; });
+  task.active = true;
+  persist();
+  renderTasks();
+}
+/* Живое время: текущая сессия постепенно уходит активной задаче, а не только в конце. */
+function sessionElapsed() {                 // сколько секунд текущей сессии фокуса уже прошло
+  return S.mode === 'focus' ? Math.max(0, S.totalSec - S.leftSec) : 0;
+}
+function pendingSeconds() {                 // часть сессии, ещё не записанная в задачу
+  return Math.max(0, sessionElapsed() - S.credited);
+}
+function flushLive() {                      // записать эту часть активной задаче — перед сменой активной
   const t = activeTask();
-  if (t) t.sessions = (t.sessions || 0) + 1;
+  const pending = pendingSeconds();
+  if (t && pending) t.spentSec = (t.spentSec || 0) + pending;
+  if (S.credited !== sessionElapsed()) {
+    S.credited = sessionElapsed();
+    if (data.session) saveSession();        // после перезагрузки этот остаток не должен начислиться дважды
+  }
+}
+function bumpActiveTask(seconds) {          // сессия закончилась: дописываем остаток
+  const total = Math.max(0, Math.round(seconds));
+  const t = activeTask();
+  const rest = Math.max(0, total - S.credited);
+  if (t && rest) t.spentSec = (t.spentSec || 0) + rest;
+  S.credited = total;
 }
 
 /* ============================================================
@@ -1803,6 +1960,7 @@ function saveSession() {
     mode: S.mode, totalSec: S.totalSec, leftSec: S.leftSec,
     running: S.running, paused: S.paused,
     endAt: S.endAt, pauseEndAt: S.pauseEndAt, pauseChosen: S.pauseChosen, chain: S.chain,
+    credited: S.credited,
   };
   store.save(data);
 }
@@ -1819,15 +1977,17 @@ function beginRunning(mode) {
   S.pauseLeft = null;
   S.pauseEnded = false;
   S.endAt = Date.now() + S.leftSec * 1000;
+  if (mode === 'focus') S.credited = 0;      // новая сессия — с нуля
   setMode(mode);
   if (mode === 'break') {
     setLine('Перерыв', 'break');
     els.sub.textContent = 'просто отдохни';
     syncAmbient(false);
   } else {
-    setLine('В потоке…', 'focus');
+    setLine('В деле…', 'focus');
     els.sub.textContent = 'не думай о времени — думай о задаче';
     syncAmbient(true);
+    renderTasks();                          // задача сразу показывает бегущее время
   }
   saveSession();
   draw();
@@ -1877,7 +2037,7 @@ function resumeTimer() {
     setLine('Перерыв', 'break');
     els.sub.textContent = 'просто отдохни';
   } else {
-    setLine('В потоке…', 'focus');
+    setLine('В деле…', 'focus');
     els.sub.textContent = 'не думай о времени — думай о задаче';
     syncAmbient(true);
   }
@@ -1957,7 +2117,7 @@ function syncAmbient(on) {
   else audio.stopAmbient(1.0);
 }
 
-function goIdle(line, sub) {
+function goIdle(line) {
   S.running = false;
   S.paused = false;
   S.pauseEndAt = null;
@@ -1968,9 +2128,10 @@ function goIdle(line, sub) {
   syncAmbient(false);
   setMode('idle');
   setLine(line || 'Начнём?', '');
-  els.sub.textContent = sub || 'нажми «Начать» — и просто начни';
+  els.sub.textContent = '';
   clearSession();
   persist();
+  renderTasks();                            // сессии больше нет — задача показывает записанное
   draw();
 }
 
@@ -1989,7 +2150,7 @@ function onTimerEnd() {
   } else if (S.mode === 'break') {
     if (S.sound) audio.playAlarm(S.alarm, S.alarmVol);
     S.chain = 0;
-    goIdle('Перерыв окончен', 'готов войти в поток снова?');
+    goIdle('Перерыв окончен');
   }
 }
 
@@ -2000,7 +2161,9 @@ function showChoice(elapsedSec) {
   $('choiceText').textContent = chained
     ? `Цепочка — ${S.chain} ${plural(S.chain, 'сессия', 'сессии', 'сессий')} подряд. Пока держится, продолжай.`
     : `${humanSec(spent)} позади. Продолжить поток или перерыв — решаешь ты.`;
-  els.continueBtn.textContent = `Продолжить · ещё ${humanSec(S.focusSec)}`;
+  clearTimeInputs(els.nMin, els.nSec);
+  hint(els.nHint, '');
+  updateContinueLabel();
   setMode('choice');
   renderStats();
   renderTasks();
@@ -2017,7 +2180,7 @@ els.endEarly.onclick = () => {
   S.pauseEndAt = null;
   syncAmbient(false);
   if (spent < 15) {                       // меньше 15 секунд — это отмена, а не сессия
-    goIdle('Начнём?', 'нажми «Начать» — и просто начни');
+    goIdle('Начнём?');
     return;
   }
   S.chain += 1;
@@ -2030,7 +2193,7 @@ els.endEarly.onclick = () => {
 };
 els.endBreak.onclick = () => {
   S.chain = 0;
-  goIdle('Перерыв закончен досрочно', 'готов войти в поток снова?');
+  goIdle('Перерыв закончен досрочно');
 };
 els.continueBtn.onclick = () => {          // главный сценарий: не разрывать поток
   S.totalSec = S.focusSec;
@@ -2046,7 +2209,7 @@ els.toBreakBtn.onclick = () => {           // перерыв — только п
 };
 els.finishBtn.onclick = () => {            // осознанный конец дня
   S.chain = 0;
-  goIdle('На сегодня — всё', 'все сессии записаны');
+  goIdle('На сегодня — всё');
 };
 
 /* ============================================================
@@ -2069,19 +2232,31 @@ function renderPresets(container, list, activeSec, onPick) {
     container.appendChild(b);
   });
 }
+function setFocusDuration(total) {          // длина сессии: и перед стартом, и на экране выбора после сессии
+  S.focusSec = total;
+  persist();
+  syncAddMinutes();
+  if (S.mode === 'idle') {
+    S.totalSec = total;
+    S.leftSec = total;
+    draw();
+  }
+  refreshPresets();
+  renderFinishAt();
+  updateContinueLabel();
+}
+function updateContinueLabel() {
+  els.continueBtn.textContent = `Продолжить · ещё ${humanSec(S.focusSec)}`;
+}
 function refreshPresets() {
   renderPresets(els.focusPresets, FOCUS_PRESETS, S.focusSec, m => {
-    S.focusSec = m * 60;
-    persist();
-    if (S.mode === 'idle') {
-      S.totalSec = S.focusSec;
-      S.leftSec = S.focusSec;
-      els.sub.textContent = 'нажми «Начать» — и просто начни';
-      draw();
-    }
+    setFocusDuration(m * 60);
     clearTimeInputs(els.fMin, els.fSec);
-    refreshPresets();
-    renderFinishAt();
+  });
+  renderPresets(els.nextPresets, FOCUS_PRESETS, S.focusSec, m => {
+    setFocusDuration(m * 60);
+    clearTimeInputs(els.nMin, els.nSec);
+    hint(els.nHint, '');
   });
   renderPresets(els.breakPresets, BREAK_PRESETS, S.breakSec, m => {
     S.breakSec = m * 60;
@@ -2116,18 +2291,19 @@ function applyFocusDuration() {
   if (s > 59) return hint(els.fHint, 'секунды — от 0 до 59');
   if (total < MIN_DURATION) return hint(els.fHint, 'минимум 15 секунд');
   if (total > MAX_DURATION) return hint(els.fHint, 'максимум 3 часа');
-  S.focusSec = total;
-  persist();
-  if (S.mode === 'idle') {
-    S.totalSec = total;
-    S.leftSec = total;
-    els.sub.textContent = `${humanSec(total)} — твоё время. Дальше решишь по состоянию.`;
-    draw();
-  }
-  refreshPresets();
-  renderFinishAt();
+  setFocusDuration(total);
   els.fMin.blur(); els.fSec.blur();
   hint(els.fHint, '');
+}
+function applyNextDuration() {              // своё время для следующей сессии
+  const { s, total } = readDuration(els.nMin, els.nSec);
+  if (!total) return hint(els.nHint, 'введи минуты или секунды');
+  if (s > 59) return hint(els.nHint, 'секунды — от 0 до 59');
+  if (total < MIN_DURATION) return hint(els.nHint, 'минимум 15 секунд');
+  if (total > MAX_DURATION) return hint(els.nHint, 'максимум 3 часа');
+  setFocusDuration(total);
+  els.nMin.blur(); els.nSec.blur();
+  hint(els.nHint, '');
 }
 function applyBreakDuration() {
   const { m, s, total } = readDuration(els.bMin, els.bSec);
@@ -2160,6 +2336,10 @@ els.pApply.onclick = applyPauseDuration;
 }));
 
 els.fApply.onclick = applyFocusDuration;
+els.nApply.onclick = applyNextDuration;
+[els.nMin, els.nSec].forEach(el => el.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); applyNextDuration(); }
+}));
 els.breakCustomBtn.onclick = applyBreakDuration;
 [els.fMin, els.fSec].forEach(el => el.addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); applyFocusDuration(); }
@@ -2261,67 +2441,312 @@ els.previewAmbient.onclick = () => {
 /* ============================================================
    ЗАДАЧИ
    ============================================================ */
-function renderTasks() {
-  els.taskList.innerHTML = '';
-  const active = activeTask();
-  if (!data.tasks.length) {
-    els.taskList.innerHTML = '<div class="empty-tasks">Пока пусто. Выпиши всё, что крутится в голове, — и забудь об этом на время фокуса.</div>';
-  }
-  data.tasks.forEach((t, i) => {
-    const row = document.createElement('div');
-    row.className = 'task' + (t.done ? ' done' : '') + (active && active === t ? ' active' : '');
-    row.innerHTML = `
-      <span class="mark"></span>
-      <button class="box" data-snd="toggle" aria-label="готово"></button>
-      <span class="t"></span>
-      <span class="prog"><b class="n"></b>/<input class="est" type="number" min="1" max="20" aria-label="план сессий"></span>
-      <button class="del" data-snd="remove" aria-label="удалить">×</button>`;
-    row.querySelector('.t').textContent = t.text;
-    const est = row.querySelector('.est');
-    est.value = t.est || 1;
-    row.querySelector('.n').textContent = Math.min(t.sessions || 0, t.est || 1);
-    est.onchange = () => {
-      const v = Math.max(1, Math.min(20, parseInt(est.value, 10) || 1));
-      t.est = v; est.value = v;
-      persist(); renderTasks();
-    };
-    est.onclick = () => est.select();
-    row.querySelector('.box').onclick = () => {
-      t.done = !t.done;
-      persist(); renderTasks(); renderStats();
-    };
-    row.querySelector('.del').onclick = () => {
-      data.tasks.splice(i, 1);
-      persist(); renderTasks();
-    };
-    els.taskList.appendChild(row);
+const taskItems = new Map(); // DOM привязан к объекту задачи: открытый черновик не пропадает при окончании сессии.
+let taskEditorId = 0;
+
+function clearTaskError(form) {
+  form.querySelector('.task-error').textContent = '';
+  form.querySelectorAll('[aria-invalid="true"]').forEach(input => {
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
   });
+}
+function taskFormError(form, input, message) {
+  const error = form.querySelector('.task-error');
+  error.textContent = message;
+  input.setAttribute('aria-invalid', 'true');
+  input.setAttribute('aria-describedby', error.id);
+  input.focus();
+  return null;
+}
+function readTaskForm(form) {
+  clearTaskError(form);
+  const title = form.querySelector('input[type="text"]');
+  const minutes = form.querySelector('.task-stepper input');
+  const text = title.value.trim();
+  if (!text) return taskFormError(form, title, 'Введи название задачи.');
+  const raw = minutes.value.trim();
+  const value = Number(raw);
+  if (!raw || !Number.isInteger(value) || value < TASK_MIN_MIN || value > TASK_MIN_MAX) {
+    return taskFormError(form, minutes, `Рабочие минуты — целое число от ${TASK_MIN_MIN} до ${TASK_MIN_MAX}.`);
+  }
+  return { text, minutes: value };
+}
+function defaultTaskMinutes() {            // новой задаче — столько, сколько длится текущая сессия
+  return Math.max(TASK_MIN_MIN, Math.min(TASK_MIN_MAX, Math.round(S.focusSec / 60)));
+}
+function stepTaskMinutes(value, direction) {
+  const current = Math.max(TASK_MIN_MIN, Math.min(TASK_MIN_MAX, Math.trunc(value)));
+  if (direction > 0) return Math.min(TASK_MIN_MAX, (Math.floor(current / TASK_MIN_STEP) + 1) * TASK_MIN_STEP);
+  return Math.max(TASK_MIN_MIN, (Math.ceil(current / TASK_MIN_STEP) - 1) * TASK_MIN_STEP);
+}
+function setupTaskForm(form) {
+  const stepper = form.querySelector('.task-stepper');
+  const input = stepper.querySelector('input');
+  const minus = stepper.querySelector('[data-step="-1"]');
+  const plus = stepper.querySelector('[data-step="1"]');
+  function updateButtons() {
+    const value = Number(input.value);
+    const hasValue = input.value !== '' && Number.isFinite(value);
+    minus.disabled = hasValue && value <= TASK_MIN_MIN;
+    plus.disabled = hasValue && value >= TASK_MIN_MAX;
+  }
+  [minus, plus].forEach(button => button.addEventListener('click', () => {
+    const value = Number(input.value);
+    const base = input.value !== '' && Number.isFinite(value) ? value : defaultTaskMinutes();
+    input.value = String(stepTaskMinutes(base, Number(button.dataset.step)));
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }));
+  form.addEventListener('input', () => { clearTaskError(form); updateButtons(); });
+  updateButtons();
+  return updateButtons;
+}
+
+function setTaskEditorState(item) {
+  [item.title, item.progress, item.edit].forEach(button => {
+    button.setAttribute('aria-expanded', String(!!item.editor));
+    if (item.editor) button.setAttribute('aria-controls', item.editor.id);
+    else button.removeAttribute('aria-controls');
+  });
+}
+function closeTaskEditor(task, returnFocus = true) {
+  const item = taskItems.get(task);
+  if (!item || !item.editor) return;
+  item.editor.remove();
+  item.editor = null;
+  setTaskEditorState(item);
+  if (returnFocus) item.edit.focus();
+}
+function openTaskEditor(task, field) {
+  const item = taskItems.get(task);
+  if (!item) return;
+  if (!item.editor) {
+    const id = ++taskEditorId;
+    const form = document.createElement('form');
+    form.className = 'task-editor';
+    form.id = `task-editor-${id}`;
+    form.noValidate = true;
+    form.setAttribute('aria-label', `Редактирование задачи «${task.text}»`);
+    form.innerHTML = `
+      <label class="task-editor-label" for="task-title-${id}">Название задачи</label>
+      <input class="task-editor-title" id="task-title-${id}" type="text" maxlength="90" required>
+      <div class="task-editor-plan">
+        <label class="task-plan-label" for="task-minutes-${id}">Рабочие минуты</label>
+        <div class="task-stepper">
+          <button type="button" data-step="-1" data-snd="select" aria-label="Уменьшить рабочие минуты">−</button>
+          <input id="task-minutes-${id}" type="number" min="1" max="999" step="1" inputmode="numeric" aria-label="Рабочие минуты задачи" required>
+          <button type="button" data-step="1" data-snd="select" aria-label="Увеличить рабочие минуты">+</button>
+        </div>
+      </div>
+      <p class="task-error" id="task-error-${id}" role="status" aria-live="polite"></p>
+      <div class="task-editor-actions">
+        <button type="button" class="task-delete" data-snd="remove">Удалить</button>
+        <button type="button" class="task-cancel" data-snd="tap">Отмена</button>
+        <button type="submit" class="task-save" data-snd="confirm">Сохранить</button>
+      </div>`;
+    form.querySelector('.task-editor-title').value = task.text;
+    form.querySelector('.task-stepper input').value = task.minutes;
+    setupTaskForm(form);
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const values = readTaskForm(form);
+      if (!values) return;
+      task.text = values.text;
+      task.minutes = values.minutes;
+      persist();
+      closeTaskEditor(task, false);
+      renderTasks();
+      item.edit.focus();
+    });
+    form.querySelector('.task-cancel').onclick = () => closeTaskEditor(task);
+    form.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeTaskEditor(task);
+      }
+    });
+    form.querySelector('.task-delete').onclick = () => {
+      const index = data.tasks.indexOf(task);
+      if (index === -1) return;
+      const next = data.tasks[index + 1] || data.tasks[index - 1];
+      flushLive();                              // набежавшее время остаётся удаляемой задаче
+      if (task.active) {                        // удалили активную — берём следующую за ней
+        const after = nextOpenAfter(index);
+        if (after) after.active = true;
+      }
+      data.tasks.splice(index, 1);
+      persist();
+      renderTasks();
+      if (next && taskItems.has(next)) taskItems.get(next).edit.focus();
+      else els.addTaskTrigger.focus();
+    };
+    item.editor = form;
+    item.root.appendChild(form);
+    setTaskEditorState(item);
+  }
+  const input = item.editor.querySelector(field === 'minutes' ? '.task-stepper input' : '.task-editor-title');
+  input.focus();
+  input.select();
+}
+function createTaskItem(task) {
+  const root = document.createElement('div');
+  root.className = 'task-item';
+  const row = document.createElement('div');
+  row.innerHTML = `
+    <span class="mark" aria-hidden="true"></span>
+    <button type="button" class="box" data-snd="toggle"></button>
+    <button type="button" class="t" data-snd="tap"></button>
+    <div class="task-controls">
+      <button type="button" class="task-progress" data-snd="tap"></button>
+      <button type="button" class="task-edit-trigger" data-snd="tap">Изменить</button>
+    </div>`;
+  root.appendChild(row);
+  const item = {
+    root, row, box: row.querySelector('.box'), title: row.querySelector('.t'),
+    progress: row.querySelector('.task-progress'), edit: row.querySelector('.task-edit-trigger'), editor: null,
+  };
+  item.box.onclick = () => {
+    const wasActive = task === activeTask();
+    flushLive();
+    task.done = !task.done;
+    if (wasActive && task.done) {              // активная закрыта — берём следующую за ней
+      const next = nextOpenAfter(data.tasks.indexOf(task));
+      if (next) next.active = true;
+    }
+    persist();
+    renderTasks();
+    renderStats();
+  };
+  item.title.onclick = () => selectTask(task);
+  row.addEventListener('click', e => { if (!e.target.closest('button')) selectTask(task); });
+  item.progress.onclick = () => openTaskEditor(task, 'minutes');
+  item.edit.onclick = () => openTaskEditor(task, 'title');
+  setTaskEditorState(item);
+  return item;
+}
+function isLiveTask(task) {                 // сейчас в эту задачу идёт сессия
+  return S.mode === 'focus' && task === activeTask();
+}
+function liveSeconds(task) {                // сколько секунд текущей сессии уже набежало в задачу
+  return isLiveTask(task) ? pendingSeconds() : 0;
+}
+function spentMinutes(task) {               // фактическое время задачи в полных минутах
+  return Math.floor(((task.spentSec || 0) + liveSeconds(task)) / 60);
+}
+function spentLabel(task) {                 // идёт сессия — с секундами, иначе — полные минуты
+  const seconds = (task.spentSec || 0) + liveSeconds(task);
+  const minutes = Math.floor(seconds / 60);
+  return isLiveTask(task) ? `${minutes}:${pad2(seconds % 60)}` : String(minutes);
+}
+function setTaskProgress(item, task) {
+  const label = spentLabel(task);
+  item.progress.textContent = `${label} / ${task.minutes} мин`;
+  item.progress.setAttribute('aria-label', `${label} / ${task.minutes} мин. Изменить время задачи «${task.text}»`);
+}
+function renderLiveTask() {                 // раз в секунду: бегущее время активной задачи
+  const task = activeTask();
+  const item = task && taskItems.get(task);
+  if (!item) return;
+  setTaskProgress(item, task);
+  renderFinishAt();
+}
+function renderTasks() {
+  const active = activeTask();
+  const current = new Set(data.tasks);
+  for (const [task, item] of taskItems) {
+    if (!current.has(task)) {
+      item.root.remove();
+      taskItems.delete(task);
+    }
+  }
+  // Не пересоздаём существующие строки: ввод и фокус в открытых формах сохраняются.
+  let next = els.taskList.firstElementChild;
+  data.tasks.forEach(task => {
+    let item = taskItems.get(task);
+    if (!item) {
+      item = createTaskItem(task);
+      taskItems.set(task, item);
+    }
+    if (item.root !== next) els.taskList.insertBefore(item.root, next);
+    next = item.root.nextElementSibling;
+    item.row.className = 'task' + (task.done ? ' done' : '') + (active === task ? ' active' : '');
+    item.box.setAttribute('aria-pressed', String(!!task.done));
+    item.box.setAttribute('aria-label', task.done
+      ? `Вернуть задачу «${task.text}» в список`
+      : `Отметить задачу «${task.text}» выполненной`);
+    item.title.textContent = task.text;
+    item.title.title = task.text;
+    if (active === task) item.title.setAttribute('aria-current', 'true');
+    else item.title.removeAttribute('aria-current');
+    item.edit.setAttribute('aria-label', `Изменить задачу «${task.text}»`);
+    item.progress.title = 'Выполнено / запланировано минут. Изменить время';
+    setTaskProgress(item, task);
+  });
+  els.emptyTasks.hidden = data.tasks.length > 0;
+  els.taskNote.hidden = data.tasks.length === 0;
   els.clearDoneBtn.hidden = !data.tasks.some(t => t.done);
   renderFinishAt();
 }
 
 function renderFinishAt() {
   const open = data.tasks.filter(t => !t.done);
-  const remaining = open.reduce((sum, t) => sum + Math.max(0, (t.est || 1) - (t.sessions || 0)), 0);
-  if (!remaining) {
-    els.finishAt.textContent = open.length ? 'план по сессиям выполнен' : '';
+  // «Осталось» считается в тех же минутах, что и прогресс задачи, — цифры на экране сходятся.
+  const left = open.reduce((sum, t) => sum + Math.max(0, t.minutes - spentMinutes(t)), 0);
+  if (!left) {
+    els.finishAt.textContent = open.length ? 'план по времени выполнен' : '';
     return;
   }
-  const end = new Date(Date.now() + remaining * S.focusSec * 1000);
+  const remainingSec = open.reduce((sum, t) => sum + Math.max(0, t.minutes * 60 - (t.spentSec || 0)), 0);
+  const runs = Math.ceil(remainingSec / S.focusSec);       // целыми сессиями текущей длины
+  const end = new Date(Date.now() + runs * S.focusSec * 1000);
   els.finishAt.textContent =
-    `${remaining} ${plural(remaining, 'сессия', 'сессии', 'сессий')} × ${humanSec(S.focusSec)} — закончишь к ${pad2(end.getHours())}:${pad2(end.getMinutes())}`;
+    `Осталось ${left} мин · ${runs} ${plural(runs, 'сессия', 'сессии', 'сессий')} по ${humanSec(S.focusSec)} — закончишь к ${pad2(end.getHours())}:${pad2(end.getMinutes())}`;
 }
 
-function addTask() {
-  const v = els.taskInput.value.trim();
-  if (!v) return;
-  data.tasks.push({ text: v, done: false, est: 1, sessions: 0 });
-  persist();
-  els.taskInput.value = '';
-  renderTasks();
+const updateAddStepper = setupTaskForm(els.taskForm);
+let addMinutesTouched = false;            // пока поле минут не трогали, в нём держится длина текущей сессии
+function syncAddMinutes() {
+  if (!addMinutesTouched) els.taskEstimate.value = String(defaultTaskMinutes());
+  updateAddStepper();
 }
-els.addTaskBtn.onclick = addTask;
-els.taskInput.addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
+els.taskForm.addEventListener('input', e => {
+  if (e.target === els.taskEstimate) addMinutesTouched = true;
+});
+function openAddForm() {
+  els.taskForm.reset();
+  addMinutesTouched = false;
+  clearTaskError(els.taskForm);
+  syncAddMinutes();
+  els.taskForm.hidden = false;
+  els.addTaskTrigger.hidden = true;
+  els.taskInput.focus();
+}
+function closeAddForm() {
+  if (els.taskForm.hidden) return;
+  els.taskForm.hidden = true;
+  els.addTaskTrigger.hidden = false;
+  els.addTaskTrigger.focus();
+}
+els.addTaskTrigger.onclick = openAddForm;
+els.taskCancel.onclick = closeAddForm;
+els.taskForm.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    closeAddForm();
+  }
+});
+els.taskForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const values = readTaskForm(els.taskForm);
+  if (!values) return;
+  flushLive();                                // если активной задачи не было, набежавшее время не достаётся новой
+  data.tasks.push({ text: values.text, done: false, minutes: values.minutes, spentSec: 0 });
+  persist();
+  closeAddForm();
+  renderTasks();
+});
 els.clearDoneBtn.onclick = () => {
   data.tasks = data.tasks.filter(t => !t.done);
   persist(); renderTasks(); renderStats();
@@ -2426,6 +2851,7 @@ function tick() {
   if (left !== S.leftSec) {
     S.leftSec = left;
     draw();
+    if (S.mode === 'focus') renderLiveTask();
   }
   if (left <= 0) onTimerEnd();
 }
@@ -2444,7 +2870,8 @@ document.addEventListener('pointerdown', () => audio.preloadUI(), { once: true }
    КЛАВИАТУРА
    ============================================================ */
 document.addEventListener('keydown', e => {
-  if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  // Пробел и цифры в кнопках и полях принадлежат самим элементам, не таймеру.
+  if (e.defaultPrevented || e.isComposing || (e.target.closest && e.target.closest('input, textarea, select, button, [contenteditable]:not([contenteditable="false"])'))) return;
   if (e.code === 'Space') {
     e.preventDefault();
     if (S.paused) { audio.playUI('confirm'); resumeTimer(); }
@@ -2454,17 +2881,13 @@ document.addEventListener('keydown', e => {
     /* на экране выбора пробел намеренно ничего не делает — чтобы не продлить сессию случайно */
   } else if ((e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К') && !S.running && !S.paused) {
     audio.playUI('tap');
-    goIdle('Начнём?', 'нажми «Начать» — и просто начни');
+    goIdle('Начнём?');
   } else if (e.key >= '1' && e.key <= '7' && S.mode === 'idle' && !S.paused) {
     const m = FOCUS_PRESETS[Number(e.key) - 1];
     if (m) {
       audio.playUI('select');
-      S.focusSec = m * 60; persist();
-      S.totalSec = S.focusSec; S.leftSec = S.focusSec;
+      setFocusDuration(m * 60);
       clearTimeInputs(els.fMin, els.fSec);
-      refreshPresets();
-      els.sub.textContent = 'нажми «Начать» — и просто начни';
-      draw();
     }
   }
 });
@@ -2479,6 +2902,7 @@ function restoreSession() {
 
   S.totalSec = s.totalSec;
   S.chain = s.chain || 0;
+  S.credited = s.credited || 0;
 
   if (s.paused) {
     S.paused = true;
@@ -2501,6 +2925,7 @@ function restoreSession() {
     renderPausePresets();
     renderPauseStatus();
     setMode(s.mode);
+    renderTasks();
     return true;
   }
 
@@ -2515,11 +2940,12 @@ function restoreSession() {
       setLine('Перерыв', 'break');
       els.sub.textContent = 'просто отдохни';
     } else {
-      setLine('В потоке…', 'focus');
+      setLine('В деле…', 'focus');
       els.sub.textContent = 'не думай о времени — думай о задаче';
       syncAmbient(true);
     }
     draw();
+    renderTasks();
     return true;
   }
 
@@ -2533,7 +2959,7 @@ function restoreSession() {
     showChoice(s.totalSec);
   } else {
     S.chain = 0;
-    goIdle('Перерыв закончился, пока тебя не было', 'готов войти в поток снова?');
+    goIdle('Перерыв закончился, пока тебя не было');
   }
   clearSession();
   return true;
@@ -2542,6 +2968,8 @@ function restoreSession() {
 /* ============================================================
    СТАРТ
    ============================================================ */
+els.introDismiss.onclick = () => { els.intro.hidden = true; };
+syncAddMinutes();
 renderSoundUI();
 refreshThemeUI();
 fillTopMeta();
