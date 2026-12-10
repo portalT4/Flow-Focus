@@ -1,18 +1,20 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="editorial">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Flow Focus — таймер входа в поток</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,700;1,9..144,300;1,9..144,400&display=swap" rel="stylesheet">
 <style>
   /* ============================================================
      FLOW FOCUS — редакционная тёмная тема.
      Никаких градиентов-аврор, стекла и эмодзи.
      Работают: типографика, волосяные линии, воздух.
      ============================================================ */
+  /* :root = стиль «Редакция» (тёмный). Остальные стили переопределяют
+     те же переменные через [data-theme=...] — см. блок «СТИЛИ» ниже. */
   :root{
     --bg:#0a0a09;
     --ink:#f0ebe0;          /* тёплый «бумажный» белый */
@@ -25,6 +27,19 @@
     --danger:#c96f5a;
     --serif:'Fraunces',Georgia,'Times New Roman',serif;
     --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;
+    /* заливки и выделения */
+    --solid-bg:#f0ebe0; --solid-ink:#0a0a09;   /* главная кнопка */
+    --on-accent:#0a0a09;                       /* текст на акцентной заливке */
+    --on-break:#0a0a09;
+    --sel-bg:rgba(217,164,65,.07); --sel-line:#d9a441; --sel-ink:#f0ebe0;
+    --sel-bg-brk:rgba(143,169,143,.08);
+    --tile-bg:rgba(240,235,224,.03); --tile-line:rgba(240,235,224,.15); --tile-ink:#97907f;
+    --panel-bg:#131211;     /* фон выпадающих панелей */
+    --track:rgba(240,235,224,.16); --thumb:#f0ebe0;  /* ползунки */
+    --radius:2px;
+    --grain:.035;           /* зерно бумаги; 0 = без зерна */
+    --btn-shadow:none;      /* жёсткая тень (необрутализм) */
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -38,20 +53,20 @@
   }
   /* едва заметное зерно — как бумага, а не «глоу» */
   body::after{
-    content:'';position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.035;
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:50;opacity:var(--grain);
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   }
-  ::selection{background:var(--accent);color:#0a0a09}
+  ::selection{background:var(--accent);color:var(--on-accent)}
   [hidden]{display:none !important}
 
-  .wrap{max-width:600px;margin:0 auto;padding:0 24px 80px}
+  .wrap{max-width:600px;margin:0 auto;padding:0 24px 80px;position:relative;z-index:1}
 
   /* ---------- шапка: как у журнала ---------- */
   header{
     display:flex;align-items:baseline;justify-content:space-between;gap:16px;
     padding:28px 0 20px;border-bottom:1px solid var(--line);
   }
-  .wordmark{font-family:var(--serif);font-weight:400;font-size:26px;letter-spacing:-.01em;line-height:1}
+  .wordmark{font-family:var(--serif);font-weight:400;font-size:26px;letter-spacing:-.01em;line-height:1;white-space:nowrap}
   .wordmark em{font-style:italic;font-weight:300}
   .wordmark small{
     display:block;font-family:var(--sans);font-size:10px;font-weight:600;
@@ -62,6 +77,7 @@
     background:none;border:none;color:var(--muted);cursor:pointer;
     font:600 11px var(--sans);letter-spacing:.18em;text-transform:uppercase;
     padding:4px 0 5px;border-bottom:1px solid var(--line-soft);transition:.2s;
+    white-space:nowrap;
   }
   nav button:hover{color:var(--ink);border-bottom-color:var(--ink)}
   nav button.on{color:var(--ink);border-bottom-color:var(--accent)}
@@ -113,15 +129,15 @@
     margin:30px 0 4px;flex-wrap:wrap;
   }
   .presets button{
-    background:rgba(240,235,224,.02);border:1px solid var(--line-soft);border-radius:2px;
-    cursor:pointer;color:var(--muted);
+    background:var(--tile-bg);border:1px solid var(--tile-line);border-radius:var(--radius);
+    cursor:pointer;color:var(--tile-ink);
     font-family:var(--serif);font-size:17px;font-weight:400;
     padding:6px 12px;transition:.18s;
     font-feature-settings:'tnum' 1;
   }
-  .presets button:hover{color:var(--ink);border-color:var(--line);background:rgba(240,235,224,.05)}
-  .presets button.active{color:var(--ink);border-color:var(--accent);background:rgba(217,164,65,.07)}
-  body.break-mode .presets button.active{border-color:var(--accent-break);background:rgba(143,169,143,.08)}
+  .presets button:hover{color:var(--ink);border-color:var(--line);background:var(--tile-bg)}
+  .presets button.active{color:var(--sel-ink);border-color:var(--sel-line);background:var(--sel-bg)}
+  body.break-mode .presets button.active{border-color:var(--accent-break);background:var(--sel-bg-brk)}
   .presets .sep{display:none}
   .presets-note{font-size:12px;color:var(--faint);margin-top:10px;min-height:16px}
 
@@ -143,12 +159,12 @@
   .own input[type=number]{-moz-appearance:textfield;appearance:textfield}
   .own .unit{font-family:var(--serif);font-size:14px;margin-right:2px}
   .own button{
-    background:rgba(240,235,224,.02);border:1px solid var(--line);border-radius:2px;
-    cursor:pointer;color:var(--muted);
+    background:var(--tile-bg);border:1px solid var(--tile-line);border-radius:var(--radius);
+    cursor:pointer;color:var(--tile-ink);
     font:600 10px var(--sans);letter-spacing:.16em;text-transform:uppercase;
     padding:6px 10px;transition:.18s;
   }
-  .own button:hover{color:var(--ink);border-color:var(--ink);background:rgba(240,235,224,.06)}
+  .own button:hover{color:var(--ink);border-color:var(--ink);background:var(--tile-bg)}
   .own-hint{
     font-size:11.5px;color:var(--danger);min-height:16px;margin-top:8px;
     opacity:0;transition:opacity .2s;
@@ -159,8 +175,8 @@
   .controls{display:flex;gap:12px;justify-content:center;margin-top:30px;flex-wrap:wrap}
   .btn{
     font:600 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;
-    padding:15px 30px;border-radius:2px;cursor:pointer;transition:.2s;
-    border:1px solid var(--ink);background:var(--ink);color:#0a0a09;
+    padding:15px 30px;border-radius:var(--radius);cursor:pointer;transition:.2s;
+    border:1px solid var(--solid-bg);background:var(--solid-bg);color:var(--solid-ink);
   }
   .btn:hover{background:transparent;color:var(--ink)}
   .btn:active{transform:translateY(1px)}
@@ -171,7 +187,7 @@
   }
   .btn.text:hover{color:var(--ink);border-color:var(--ink);background:rgba(240,235,224,.04)}
   .btn[disabled]{opacity:.3;cursor:default;pointer-events:none}
-  body.break-mode .btn:not(.ghost):not(.text){background:var(--accent-break);border-color:var(--accent-break);color:#0a0a09}
+  body.break-mode .btn:not(.ghost):not(.text){background:var(--accent-break);border-color:var(--accent-break);color:var(--on-break)}
   body.break-mode .btn:not(.ghost):not(.text):hover{background:transparent;color:var(--accent-break)}
 
   /* ---------- пауза ---------- */
@@ -223,29 +239,29 @@
   }
   .opts{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
   .opts button{
-    background:transparent;border:1px solid var(--line-soft);border-radius:2px;
+    background:var(--tile-bg);border:1px solid var(--tile-line);border-radius:var(--radius);
     cursor:pointer;padding:4px 9px;
-    font-family:var(--serif);font-size:14px;color:var(--faint);
+    font-family:var(--serif);font-size:14px;color:var(--tile-ink);
     transition:.18s;
   }
   .opts button:hover{color:var(--ink);border-color:var(--line)}
-  .opts button.active{color:var(--ink);border-color:var(--accent);background:rgba(217,164,65,.06)}
+  .opts button.active{color:var(--sel-ink);border-color:var(--sel-line);background:var(--sel-bg)}
   .settings-extra{display:flex;align-items:center;gap:10px;margin-left:auto}
-  .range{-webkit-appearance:none;appearance:none;width:92px;height:1px;background:var(--line);outline:none;cursor:pointer}
-  .range.master{width:160px;background:var(--line)}
+  .range{-webkit-appearance:none;appearance:none;width:92px;height:1px;background:var(--track);outline:none;cursor:pointer}
+  .range.master{width:160px;background:var(--track)}
   .vol-val{
     font-family:var(--serif);font-size:12px;color:var(--faint);
     min-width:34px;text-align:right;font-feature-settings:'tnum' 1;
   }
   .range::-webkit-slider-thumb{
     -webkit-appearance:none;appearance:none;width:9px;height:9px;border-radius:50%;
-    background:var(--ink);border:none;cursor:pointer;
+    background:var(--thumb);border:none;cursor:pointer;
   }
-  .range::-moz-range-thumb{width:9px;height:9px;border-radius:50%;background:var(--ink);border:none;cursor:pointer}
-  .range::-moz-range-track{height:1px;background:var(--line)}
+  .range::-moz-range-thumb{width:9px;height:9px;border-radius:50%;background:var(--thumb);border:none;cursor:pointer}
+  .range::-moz-range-track{height:1px;background:var(--track)}
   .preview{
-    background:transparent;border:1px solid var(--line-soft);border-radius:2px;
-    cursor:pointer;color:var(--muted);
+    background:var(--tile-bg);border:1px solid var(--tile-line);border-radius:var(--radius);
+    cursor:pointer;color:var(--tile-ink);
     font:600 10px var(--sans);letter-spacing:.16em;text-transform:uppercase;
     padding:6px 10px;transition:.18s;white-space:nowrap;
   }
@@ -261,8 +277,8 @@
   }
   .task-input-row input::placeholder{color:var(--faint)}
   .task-input-row button{
-    background:rgba(240,235,224,.02);border:1px solid var(--line-soft);border-radius:2px;
-    color:var(--muted);cursor:pointer;padding:8px 12px;margin-bottom:6px;
+    background:var(--tile-bg);border:1px solid var(--tile-line);border-radius:var(--radius);
+    color:var(--tile-ink);cursor:pointer;padding:8px 12px;margin-bottom:6px;
     font:600 10.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;transition:.18s;
   }
   .task-input-row button:hover{color:var(--ink);border-color:var(--ink)}
@@ -306,8 +322,8 @@
   }
   .tasks-foot em{font-family:var(--serif);font-style:italic;font-size:13.5px}
   .linkbtn{
-    background:transparent;border:1px solid var(--line-soft);border-radius:2px;
-    cursor:pointer;color:var(--faint);
+    background:var(--tile-bg);border:1px solid var(--tile-line);border-radius:var(--radius);
+    cursor:pointer;color:var(--tile-ink);
     font:600 10px var(--sans);letter-spacing:.16em;text-transform:uppercase;
     padding:6px 10px;transition:.18s;
   }
@@ -342,15 +358,249 @@
   }
   footer div{display:flex;gap:14px;flex-wrap:wrap}
   kbd{font-family:inherit;border:1px solid var(--line);border-radius:3px;padding:1px 5px;font-size:10px}
+  button{box-shadow:var(--btn-shadow)}
   button:focus-visible,input:focus-visible{outline:1px solid var(--accent);outline-offset:2px}
+
+  /* ============================================================
+     СТИЛИ ОФОРМЛЕНИЯ — переключатель в шапке.
+     Каждый стиль = набор переменных + несколько структурных правок.
+     Механика, тексты и данные у всех общие.
+     ============================================================ */
+
+  /* ---------- переключатель ---------- */
+  .theme-wrap{position:relative}
+  #themeToggle{display:inline-flex;align-items:center;gap:8px}
+  .theme-pop{
+    position:absolute;top:calc(100% + 12px);right:0;z-index:60;width:264px;
+    background:var(--panel-bg);border:1px solid var(--line);
+    box-shadow:0 14px 44px rgba(0,0,0,.32);padding:10px;
+  }
+  .caret{font-size:9px;line-height:1;opacity:.65}
+  /* карточки-стили: только номер и цвет — без подписей */
+  .theme-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .theme-card{
+    position:relative;height:56px;padding:0;cursor:pointer;overflow:hidden;
+    border:1px solid var(--line);border-radius:var(--radius);
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .15s,box-shadow .15s;
+  }
+  .theme-card:hover{transform:translateY(-2px)}
+  .theme-card .tc-num{
+    font:700 16px/1 var(--mono);letter-spacing:.08em;
+    padding-bottom:6px;font-feature-settings:'tnum' 1;
+  }
+  .theme-card .tc-bar{position:absolute;left:0;right:0;bottom:0;height:7px}
+  /* outline, а не box-shadow: жёсткая тень брутализма не должна съедать выделение */
+  .theme-card.active{border-color:var(--ink);outline:1px solid var(--ink);outline-offset:2px}
+
+  /* ---------- строка с датой (только «Редактор») ---------- */
+  .topmeta{
+    display:none;justify-content:space-between;align-items:baseline;gap:16px;
+    padding-top:26px;font:600 10.5px/1 var(--sans);letter-spacing:.2em;
+    text-transform:uppercase;color:var(--muted);
+  }
+
+  /* ---------- Редактор: холодный серый, волосяные линии, чёрная активация ---------- */
+  [data-theme="editor"]{
+    --bg:linear-gradient(180deg,#c9cbce 0%,#b9bcc0 52%,#a9acb0 100%);
+    --ink:#17191b; --muted:#4b4e52; --faint:#76797d;
+    --line:rgba(23,25,27,.78); --line-soft:rgba(23,25,27,.3);
+    --accent:#17191b; --accent-break:#2f4a3f; --danger:#9c2f22;
+    --solid-bg:#17191b; --solid-ink:#f4f4f5;
+    --on-accent:#f4f4f5; --on-break:#f4f4f5;
+    --sel-bg:#17191b; --sel-line:#17191b; --sel-ink:#f4f4f5; --sel-bg-brk:#2f4a3f;
+    --tile-bg:rgba(255,255,255,.24); --tile-line:rgba(23,25,27,.4); --tile-ink:#34373a;
+    --panel-bg:#d1d3d6;
+    --track:rgba(23,25,27,.32); --thumb:#17191b;
+    --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    --serif:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    --radius:4px; --grain:0; --btn-shadow:none;
+  }
+  /* перспективная сетка пола — как у 3D-редактора */
+  [data-theme="editor"] body::before{
+    content:'';position:fixed;left:0;right:0;bottom:0;height:40vh;pointer-events:none;z-index:0;
+    background-image:
+      linear-gradient(rgba(23,25,25,.1) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(23,25,25,.1) 1px,transparent 1px);
+    background-size:52px 44px;
+    -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.95),transparent 92%);
+    mask-image:linear-gradient(to top,rgba(0,0,0,.95),transparent 92%);
+  }
+  [data-theme="editor"] .topmeta{display:flex;font-size:14px;font-weight:700;letter-spacing:.01em;text-transform:none;color:var(--ink)}
+  [data-theme="editor"] header{padding-top:16px}
+  [data-theme="editor"] .wordmark{font-family:var(--sans);font-weight:700;font-size:20px}
+  [data-theme="editor"] .wordmark em{font-style:normal;font-weight:400}
+  [data-theme="editor"] .time{font-weight:500;letter-spacing:-.01em}
+  [data-theme="editor"] .state-line{
+    font-style:normal;font-family:var(--sans);font-size:11.5px;font-weight:700;
+    letter-spacing:.2em;text-transform:uppercase;
+  }
+  [data-theme="editor"] .pause-q{font-style:normal;font-family:var(--sans);font-size:15px;font-weight:500}
+  [data-theme="editor"] .choice h2 em,[data-theme="editor"] .break-setup h2 em{
+    font-style:normal;background:var(--sel-bg);color:var(--sel-ink);padding:0 .16em;
+  }
+  [data-theme="editor"] .ring-prog{stroke-width:3}
+  [data-theme="editor"] .presets button{padding:9px 14px;font-size:15px;font-weight:500}
+  [data-theme="editor"] .opts button{padding:11px 12px;min-width:74px;text-align:left}
+  /* ползунки — прямоугольный маркер на волосяной линии, как Brightness/Shadow Density */
+  [data-theme="editor"] .range::-webkit-slider-thumb{
+    width:16px;height:6px;border-radius:1px;background:var(--thumb);
+  }
+  [data-theme="editor"] .range::-moz-range-thumb{
+    width:16px;height:6px;border-radius:1px;background:var(--thumb);
+  }
+
+  /* ---------- Швейцария: белый, строгая сетка, красный акцент ---------- */
+  [data-theme="swiss"]{
+    --bg:#ffffff; --ink:#111111; --muted:#5d5d5d; --faint:#8f8f8f;
+    --line:#111111; --line-soft:rgba(17,17,17,.25);
+    --accent:#e2231a; --accent-break:#111111; --danger:#e2231a;
+    --solid-bg:#111111; --solid-ink:#ffffff;
+    --on-accent:#ffffff; --on-break:#ffffff;
+    --sel-bg:#e2231a; --sel-line:#e2231a; --sel-ink:#ffffff; --sel-bg-brk:#111111;
+    --tile-bg:#ffffff; --tile-line:rgba(17,17,17,.35); --tile-ink:#111111;
+    --panel-bg:#ffffff;
+    --track:rgba(17,17,17,.25); --thumb:#111111;
+    --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    --serif:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    --radius:0; --grain:0; --btn-shadow:none;
+  }
+  [data-theme="swiss"] .time{font-weight:700;letter-spacing:-.03em}
+  [data-theme="swiss"] .wordmark{font-weight:700;letter-spacing:-.02em}
+  [data-theme="swiss"] .wordmark em{font-style:normal}
+  [data-theme="swiss"] .choice h2,[data-theme="swiss"] .break-setup h2{
+    text-transform:uppercase;font-weight:700;line-height:1.05;
+  }
+  [data-theme="swiss"] .state-line{font-style:normal;font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+
+  /* ---------- Брутализм: моно, жёсткие тени, жёлтый ---------- */
+  [data-theme="brutal"]{
+    --bg:#fbf7ee; --ink:#101010; --muted:#4a4a4a; --faint:#7d7d7d;
+    --line:#101010; --line-soft:rgba(16,16,16,.3);
+    --accent:#ffd400; --accent-break:#8ce6b0; --danger:#e5352b;
+    --solid-bg:#101010; --solid-ink:#fbf7ee;
+    --on-accent:#101010; --on-break:#101010;
+    --sel-bg:#ffd400; --sel-line:#101010; --sel-ink:#101010; --sel-bg-brk:#8ce6b0;
+    --tile-bg:#ffffff; --tile-line:#101010; --tile-ink:#101010;
+    --panel-bg:#ffffff;
+    --track:rgba(16,16,16,.3); --thumb:#101010;
+    --sans:var(--mono); --serif:var(--mono);
+    --radius:0; --grain:0;
+    --btn-shadow:4px 4px 0 #101010;
+  }
+  [data-theme="brutal"] .btn{border-width:2px}
+  [data-theme="brutal"] .btn:hover{transform:translate(2px,2px)}
+  [data-theme="brutal"] .btn:active{transform:translate(4px,4px);box-shadow:none}
+  [data-theme="brutal"] .presets button,[data-theme="brutal"] .opts button,
+  [data-theme="brutal"] .linkbtn,[data-theme="brutal"] .preview,
+  [data-theme="brutal"] .own button,[data-theme="brutal"] .task-input-row button{border-width:2px}
+  [data-theme="brutal"] nav button,[data-theme="brutal"] .theme-card,
+  [data-theme="brutal"] .task .box,[data-theme="brutal"] .task .del{box-shadow:none}
+  [data-theme="brutal"] .time{font-weight:700}
+  [data-theme="brutal"] .state-line{font-style:normal;letter-spacing:.06em}
+  [data-theme="brutal"] .choice h2,[data-theme="brutal"] .break-setup h2{font-weight:700;text-transform:uppercase}
+  [data-theme="brutal"] .wordmark{font-weight:700}
+  [data-theme="brutal"] .wordmark em{font-style:normal}
+
+  /* ---------- Терминал: чёрный, зелёный, сканлайны ---------- */
+  [data-theme="terminal"]{
+    --bg:#0b0f0c; --ink:#d9ffe8; --muted:#79b391; --faint:#467a5c;
+    --line:rgba(53,224,127,.4); --line-soft:rgba(53,224,127,.18);
+    --accent:#35e07f; --accent-break:#67d9f5; --danger:#ff6b6b;
+    --solid-bg:#35e07f; --solid-ink:#06130b;
+    --on-accent:#06130b; --on-break:#06130b;
+    --sel-bg:rgba(53,224,127,.14); --sel-line:#35e07f; --sel-ink:#d9ffe8; --sel-bg-brk:rgba(103,217,245,.16);
+    --tile-bg:rgba(53,224,127,.05); --tile-line:rgba(53,224,127,.3); --tile-ink:#9ad4b3;
+    --panel-bg:#0e1411;
+    --track:rgba(53,224,127,.3); --thumb:#35e07f;
+    --sans:var(--mono); --serif:var(--mono);
+    --radius:0; --grain:0; --btn-shadow:none;
+  }
+  [data-theme="terminal"] body::before{
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:55;
+    background:repeating-linear-gradient(to bottom,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);
+  }
+  [data-theme="terminal"] .wordmark{font-weight:700}
+  [data-theme="terminal"] .wordmark em{font-style:normal;color:var(--accent)}
+  [data-theme="terminal"] .time{font-weight:600}
+  [data-theme="terminal"] .state-line{font-style:normal;letter-spacing:.1em}
+  [data-theme="terminal"] .choice h2 em{font-style:normal}
+
+  /* ---------- Бумага: тёплый светлый, serif, терракота ---------- */
+  [data-theme="paper"]{
+    --bg:#f7f3ec; --ink:#2a2621; --muted:#7d7466; --faint:#a89e8d;
+    --line:rgba(42,38,33,.8); --line-soft:rgba(42,38,33,.18);
+    --accent:#bf6b43; --accent-break:#6d8266; --danger:#a83a2a;
+    --solid-bg:#2a2621; --solid-ink:#f7f3ec;
+    --on-accent:#f7f3ec; --on-break:#f7f3ec;
+    --sel-bg:rgba(191,107,67,.12); --sel-line:#bf6b43; --sel-ink:#2a2621; --sel-bg-brk:rgba(109,130,102,.16);
+    --tile-bg:rgba(42,38,33,.03); --tile-line:rgba(42,38,33,.3); --tile-ink:#7d7466;
+    --panel-bg:#f2ede3;
+    --track:rgba(42,38,33,.25); --thumb:#2a2621;
+    --radius:2px; --grain:.05; --btn-shadow:none;
+  }
+
+  /* ---------- Ризо: кремовый, оранжевый и синий, зерно бумаги ---------- */
+  [data-theme="riso"]{
+    --bg:#f6f0e2; --ink:#1f1c17; --muted:#6b655a; --faint:#a49b8a;
+    --line:rgba(31,28,23,.85); --line-soft:rgba(31,28,23,.22);
+    --accent:#f4622f; --accent-break:#0078bf; --danger:#f15060;
+    --solid-bg:#f4622f; --solid-ink:#fff8ef;
+    --on-accent:#fff8ef; --on-break:#fff8ef;
+    --sel-bg:rgba(244,98,47,.16); --sel-line:#f4622f; --sel-ink:#1f1c17; --sel-bg-brk:rgba(0,120,191,.14);
+    --tile-bg:rgba(255,255,255,.5); --tile-line:rgba(31,28,23,.45); --tile-ink:#1f1c17;
+    --panel-bg:#fbf7ec;
+    --track:rgba(31,28,23,.3); --thumb:#f4622f;
+    --radius:5px; --grain:.06; --btn-shadow:none;
+  }
+  [data-theme="riso"] .wordmark{text-shadow:1.5px 1.5px 0 rgba(244,98,47,.45),3px 3px 0 rgba(0,120,191,.25)}
+  [data-theme="riso"] .choice h2,[data-theme="riso"] .break-setup h2{text-transform:uppercase;font-weight:700}
+  [data-theme="riso"] .time{font-weight:700;letter-spacing:0}
+  [data-theme="riso"] .state-line{font-style:normal}
+
+  /* ---------- Чертёж: синий, техническая сетка, жёлтые метки ---------- */
+  [data-theme="blueprint"]{
+    --bg:#0f2b45; --ink:#e9f2fa; --muted:#9db9cf; --faint:#6d8ba3;
+    --line:rgba(233,242,250,.55); --line-soft:rgba(233,242,250,.22);
+    --accent:#ffc53d; --accent-break:#ff8a5c; --danger:#ff6b6b;
+    --solid-bg:#ffc53d; --solid-ink:#0f2b45;
+    --on-accent:#0f2b45; --on-break:#0f2b45;
+    --sel-bg:rgba(255,197,61,.18); --sel-line:#ffc53d; --sel-ink:#e9f2fa; --sel-bg-brk:rgba(255,138,92,.2);
+    --tile-bg:rgba(233,242,250,.06); --tile-line:rgba(233,242,250,.4); --tile-ink:#c6d9e8;
+    --panel-bg:#123252;
+    --track:rgba(233,242,250,.35); --thumb:#ffc53d;
+    --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    --serif:var(--mono);
+    --radius:2px; --grain:0; --btn-shadow:none;
+  }
+  [data-theme="blueprint"] body::before{
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:
+      linear-gradient(rgba(190,225,255,.07) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(190,225,255,.07) 1px,transparent 1px);
+    background-size:34px 34px;
+  }
+  [data-theme="blueprint"] .wordmark{
+    font-family:var(--sans);font-weight:700;font-size:19px;letter-spacing:.05em;text-transform:uppercase;
+  }
+  [data-theme="blueprint"] .wordmark em{font-style:normal;color:var(--accent)}
+  [data-theme="blueprint"] .state-line{font-style:normal;letter-spacing:.08em}
+  [data-theme="blueprint"] .kicker{color:var(--accent)}
+  [data-theme="blueprint"] .choice h2 em{font-style:normal;color:var(--accent)}
 
   @media (max-width:520px){
     .wrap{padding:0 18px 64px}
+    .wordmark{font-size:22px}
     .wordmark small{display:none}
     nav .lg{display:none}
     nav .sm{display:inline}
-    nav{gap:16px}
+    nav{gap:16px;margin-left:auto}
     nav button{font-size:10px;letter-spacing:.14em}
+    .caret{display:none}
+    /* шапка может перенести меню на вторую строку, но не вылезать за экран */
+    header{flex-wrap:wrap}
+    /* попап центрируется под кнопкой и гарантированно остаётся в экране */
+    .theme-pop{left:50%;right:auto;transform:translateX(-50%)}
     .setting{align-items:flex-start}
     .setting-label{flex:1 0 100%}
     .settings-extra{margin-left:0}
@@ -364,16 +614,27 @@
     .choice h2{font-size:36px}
     .stat b{font-size:34px}
     .presets button{padding:8px 10px;font-size:18px}
-    .presets button.active::after{left:10px;right:10px}
   }
 </style>
+<script>
+/* тема — до первой отрисовки, чтобы не мигало */
+try{
+  var __d=JSON.parse(localStorage.getItem('flowfocus')||'{}');
+  document.documentElement.dataset.theme=__d.theme||'editorial';
+}catch(e){document.documentElement.dataset.theme='editorial';}
+</script>
 </head>
 <body>
 
 <div class="wrap">
+  <div class="topmeta" aria-hidden="true"><span id="topDate"></span><span id="topYear"></span></div>
   <header>
     <div class="wordmark">Flow <em>Focus</em><small>таймер входа в поток</small></div>
     <nav>
+      <div class="theme-wrap">
+        <button id="themeToggle" aria-haspopup="true" aria-expanded="false" data-snd="select">Дизайн<span class="caret" aria-hidden="true">▾</span></button>
+        <div class="theme-pop" id="themePop" hidden></div>
+      </div>
       <button id="soundToggle" aria-label="Настройки звука"><span class="lg">Настройки звука</span><span class="sm" aria-hidden="true">Звук</span></button>
       <button id="statsBtn">Статистика</button>
     </nav>
@@ -381,7 +642,7 @@
 
   <!-- ======= ТАЙМЕР ======= -->
   <section class="timer-section" id="timerSection">
-    <div class="state-line" id="stateLine">Готов войти в поток?</div>
+    <div class="state-line" id="stateLine">Начнём?</div>
 
     <div class="ring-wrap" id="ringWrap">
       <svg width="300" height="300" viewBox="0 0 300 300">
@@ -471,7 +732,7 @@
   <!-- ======= ВЫБОР ПОСЛЕ СЕССИИ ======= -->
   <section class="choice" id="choiceBlock">
     <h2 id="choiceTitle">Ты в <em>потоке</em></h2>
-    <p class="lede" id="choiceText">15 минут позади. Состояние потока хрупкое — не разрывай его принудительным перерывом. Продолжить или отдохнуть — решаешь ты.</p>
+    <p class="lede" id="choiceText">15 минут позади. Продолжить поток или перерыв — решаешь ты.</p>
     <div class="controls">
       <button class="btn" id="continueBtn" data-snd="confirm">Продолжить · ещё 15 мин</button>
       <button class="btn ghost" id="toBreakBtn" data-snd="tap">Взять перерыв</button>
@@ -491,7 +752,7 @@
       <button id="breakCustomBtn" data-snd="confirm">задать</button>
     </div>
     <div class="own-hint" id="bHint" role="status"></div>
-    <div class="break-note">Перерыв — не наказание и не награда. Это перезагрузка: встань, потянись, посмотри в окно. По умолчанию — 30 минут, но выбираешь ты.</div>
+    <div class="break-note">30 минут по умолчанию. Свой срок — пресетом или вводом; начать перерыв можно в любой момент.</div>
   </section>
 
   <!-- ======= ЗАДАЧИ ======= -->
@@ -665,7 +926,6 @@ S.leftSec = S.focusSec;
 if (data.chainAt && Date.now() - data.chainAt > 6 * 3600e3) data.chain = 0;
 S.chain = data.chain || 0;
 
-let uiSoundCount = 0;
 function persist() {
   data.settings = {
     masterVol: S.masterVol, alarm: S.alarm, alarmVol: S.alarmVol,
@@ -674,6 +934,89 @@ function persist() {
   };
   data.chain = S.chain;
   store.save(data);
+}
+
+/* ============================================================
+   СТИЛИ ОФОРМЛЕНИЯ — восемь тем, общий набор переменных.
+   Выбор живёт в data.theme и применяется до отрисовки (см. head).
+   ============================================================ */
+/* chips: [фон, акцент-полоса, текст, (второй акцент)] — карточка в выборе
+   рисуется в цветах своего стиля, без подписи: её роль берёт номер. */
+const THEMES = [
+  { id:'editorial', name:'Редакция',   desc:'тёмный, серифные цифры, янтарь',    chips:['#0a0a09','#d9a441','#f0ebe0'] },
+  { id:'editor',    name:'Редактор',   desc:'холодный серый, волосяные линии',   chips:['#c9cbce','#17191b','#17191b'] },
+  { id:'swiss',     name:'Швейцария',  desc:'белый, сетка, красный акцент',      chips:['#ffffff','#e2231a','#111111'] },
+  { id:'brutal',    name:'Брутализм',  desc:'моно, жёсткие тени, жёлтый',        chips:['#fbf7ee','#ffd400','#101010'] },
+  { id:'terminal',  name:'Терминал',   desc:'чёрный, зелёный, сканлайны',        chips:['#0b0f0c','#35e07f','#d9ffe8'] },
+  { id:'paper',     name:'Бумага',     desc:'тёплый светлый, serif, терракота',  chips:['#f7f3ec','#bf6b43','#2a2621'] },
+  { id:'riso',      name:'Ризо',       desc:'кремовый, оранжевый и синий',       chips:['#f6f0e2','#f4622f','#1f1c17','#0078bf'] },
+  { id:'blueprint', name:'Чертёж',     desc:'синий, техническая сетка, жёлтый',  chips:['#0f2b45','#ffc53d','#e9f2fa'] },
+];
+const themeToggle = $('themeToggle'), themePop = $('themePop');
+
+function buildThemePop() {
+  const grid = document.createElement('div');
+  grid.className = 'theme-grid';
+  THEMES.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.className = 'theme-card';
+    b.dataset.theme = t.id;
+    b.dataset.snd = 'select';
+    b.setAttribute('aria-label', `Дизайн ${String(i + 1).padStart(2, '0')} — ${t.name}`);
+    b.style.background = t.chips[0];
+    const n = document.createElement('span');
+    n.className = 'tc-num';
+    n.textContent = String(i + 1).padStart(2, '0');
+    n.style.color = t.chips[2];
+    const bar = document.createElement('span');
+    bar.className = 'tc-bar';
+    bar.style.background = t.chips[3]
+      ? `linear-gradient(90deg, ${t.chips[1]} 50%, ${t.chips[3]} 50%)`
+      : t.chips[1];
+    b.appendChild(n); b.appendChild(bar);
+    b.onclick = () => { closeThemePop(); setTheme(t.id); };
+    grid.appendChild(b);
+  });
+  themePop.appendChild(grid);
+}
+function closeThemePop() {
+  themePop.hidden = true;
+  themeToggle.setAttribute('aria-expanded', 'false');
+}
+function setTheme(id) {
+  if (!THEMES.some(t => t.id === id)) id = 'editorial';
+  document.documentElement.dataset.theme = id;
+  data.theme = id;
+  store.save(data);
+  refreshThemeUI();
+}
+function refreshThemeUI() {
+  let id = document.documentElement.dataset.theme || 'editorial';
+  if (!THEMES.some(t => t.id === id)) { id = 'editorial'; document.documentElement.dataset.theme = id; }
+  [...themePop.querySelectorAll('.theme-card')].forEach(b =>
+    b.classList.toggle('active', b.dataset.theme === id));
+}
+themeToggle.onclick = e => {
+  e.stopPropagation();
+  const open = themePop.hidden;
+  themePop.hidden = !open;
+  themeToggle.setAttribute('aria-expanded', String(open));
+};
+document.addEventListener('click', e => {
+  if (!themePop.hidden && !e.target.closest('.theme-wrap')) closeThemePop();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !themePop.hidden) closeThemePop();
+});
+buildThemePop();
+
+/* строка с датой в шапке (стиль «Редактор») */
+function fillTopMeta() {
+  const n = new Date();
+  const dow = (n.toLocaleDateString('ru-RU', { weekday: 'short' }) || '').replace(/\./g, '');
+  const day = n.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+  $('topDate').textContent = dow.charAt(0).toUpperCase() + dow.slice(1) + ' — ' + day;
+  $('topYear').textContent = n.getFullYear();
 }
 
 const pad2 = n => String(n).padStart(2, '0');
@@ -943,8 +1286,8 @@ function beginRunning(mode) {
   S.endAt = Date.now() + S.leftSec * 1000;
   setMode(mode);
   if (mode === 'break') {
-    setLine('Перерыв — перезагружайся', 'break');
-    els.sub.textContent = 'отдохни по-настоящему';
+    setLine('Перерыв', 'break');
+    els.sub.textContent = 'просто отдохни';
     syncAmbient(false);
   } else {
     setLine('В потоке…', 'focus');
@@ -996,8 +1339,8 @@ function resumeTimer() {
   S.endAt = Date.now() + S.leftSec * 1000;
   setMode(S.mode);
   if (S.mode === 'break') {
-    setLine('Перерыв — перезагружайся', 'break');
-    els.sub.textContent = 'отдохни по-настоящему';
+    setLine('Перерыв', 'break');
+    els.sub.textContent = 'просто отдохни';
   } else {
     setLine('В потоке…', 'focus');
     els.sub.textContent = 'не думай о времени — думай о задаче';
@@ -1029,7 +1372,7 @@ function onPauseEnd() {
   S.pauseLeft = 0;
   if (S.sound) audio.playAlarm(S.alarm, S.alarmVol * 0.85);
   setLine('Пауза закончилась — возвращайся', 'pause');
-  els.sub.textContent = 'сессия ждёт. Продолжи, когда будешь готов';
+  els.sub.textContent = 'сессия на месте — продолжай, когда будешь готов';
   renderPausePresets();
   renderPauseStatus();
   saveSession();
@@ -1061,7 +1404,7 @@ function renderPauseStatus() {
   el.classList.remove('timed', 'over');
   if (S.pauseEnded) {
     el.classList.add('over');
-    el.textContent = 'пауза окончена · сессия ждёт тебя там же, где остановилась';
+    el.textContent = 'пауза окончена · сессия ждёт на том же месте';
     return;
   }
   if (S.pauseEndAt && S.pauseLeft != null) {
@@ -1070,8 +1413,8 @@ function renderPauseStatus() {
     return;
   }
   el.textContent = S.mode === 'break'
-    ? 'бессрочно — перерыв ждёт тебя'
-    : 'бессрочно — сессия ждёт тебя';
+    ? 'бессрочно — перерыв подождёт'
+    : 'бессрочно — сессия подождёт';
 }
 
 function syncAmbient(on) {
@@ -1089,7 +1432,7 @@ function goIdle(line, sub) {
   S.leftSec = S.focusSec;
   syncAmbient(false);
   setMode('idle');
-  setLine(line || 'Готов войти в поток?', '');
+  setLine(line || 'Начнём?', '');
   els.sub.textContent = sub || 'нажми «Начать» — и просто начни';
   clearSession();
   persist();
@@ -1120,8 +1463,8 @@ function showChoice(elapsedSec) {
   const chained = S.chain >= 2;
   $('choiceTitle').innerHTML = chained ? 'Ты всё ещё в <em>потоке</em>' : 'Ты в <em>потоке</em>';
   $('choiceText').textContent = chained
-    ? `Цепочка: ${S.chain} сессии подряд без разрыва. Поток держится — продолжай, пока идёт.`
-    : `${humanSec(spent)} позади. Состояние потока хрупкое — не разрывай его принудительным перерывом. Продолжить или отдохнуть — решаешь ты.`;
+    ? `Цепочка — ${S.chain} ${plural(S.chain, 'сессия', 'сессии', 'сессий')} подряд. Пока держится, продолжай.`
+    : `${humanSec(spent)} позади. Продолжить поток или перерыв — решаешь ты.`;
   els.continueBtn.textContent = `Продолжить · ещё ${humanSec(S.focusSec)}`;
   setMode('choice');
   renderStats();
@@ -1139,20 +1482,20 @@ els.endEarly.onclick = () => {
   S.pauseEndAt = null;
   syncAmbient(false);
   if (spent < 15) {                       // меньше 15 секунд — это отмена, а не сессия
-    goIdle('Готов войти в поток?', 'нажми «Начать» — и просто начни');
+    goIdle('Начнём?', 'нажми «Начать» — и просто начни');
     return;
   }
   S.chain += 1;
   data.chainAt = Date.now();
   data.bestChain = Math.max(data.bestChain, S.chain);
   recordSession(spent, 'частичная');
-  setLine('Остановился — тоже нормально', '');
+  setLine('Сессия остановлена', '');
   showChoice(spent);
   clearSession();
 };
 els.endBreak.onclick = () => {
   S.chain = 0;
-  goIdle('Перерыв закончен досрочно', 'возвращайся в поток, когда будешь готов');
+  goIdle('Перерыв закончен досрочно', 'готов войти в поток снова?');
 };
 els.continueBtn.onclick = () => {          // главный сценарий: не разрывать поток
   S.totalSec = S.focusSec;
@@ -1168,7 +1511,7 @@ els.toBreakBtn.onclick = () => {           // перерыв — только п
 };
 els.finishBtn.onclick = () => {            // осознанный конец дня
   S.chain = 0;
-  goIdle('На сегодня — всё', 'хорошего отдыха. Вернёшься — начнём с чистого листа');
+  goIdle('На сегодня — всё', 'все сессии записаны');
 };
 
 /* ============================================================
@@ -1576,7 +1919,7 @@ document.addEventListener('keydown', e => {
     /* на экране выбора пробел намеренно ничего не делает — чтобы не продлить сессию случайно */
   } else if ((e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К') && !S.running && !S.paused) {
     audio.playUI('tap');
-    goIdle('Готов войти в поток?', 'нажми «Начать» — и просто начни');
+    goIdle('Начнём?', 'нажми «Начать» — и просто начни');
   } else if (e.key >= '1' && e.key <= '7' && S.mode === 'idle' && !S.paused) {
     const m = FOCUS_PRESETS[Number(e.key) - 1];
     if (m) {
@@ -1634,8 +1977,8 @@ function restoreSession() {
     S.paused = false;
     setMode(s.mode);
     if (s.mode === 'break') {
-      setLine('Перерыв — перезагружайся', 'break');
-      els.sub.textContent = 'отдохни по-настоящему';
+      setLine('Перерыв', 'break');
+      els.sub.textContent = 'просто отдохни';
     } else {
       setLine('В потоке…', 'focus');
       els.sub.textContent = 'не думай о времени — думай о задаче';
@@ -1665,6 +2008,8 @@ function restoreSession() {
    СТАРТ
    ============================================================ */
 renderSoundUI();
+refreshThemeUI();
+fillTopMeta();
 refreshPresets();
 setMode('idle');
 renderTasks();
