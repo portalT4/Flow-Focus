@@ -893,175 +893,6 @@
     padding-top:26px;font:600 10.5px/1 var(--sans);letter-spacing:.2em;
     text-transform:uppercase;color:var(--muted);
   }
-:root[data-theme="editorial"][data-theme="editor"]{
-    --bg:linear-gradient(180deg,#c9cbce 0%,#b9bcc0 52%,#a9acb0 100%);
-    --ink:#17191b; --muted:#4b4e52; --faint:#76797d;
-    --line:rgba(23,25,27,.78); --line-soft:rgba(23,25,27,.3);
-    --accent:#17191b; --accent-break:#2f4a3f; --danger:#9c2f22;
-    --solid-bg:#17191b; --solid-ink:#f4f4f5;
-    --on-accent:#f4f4f5; --on-break:#f4f4f5;
-    --sel-bg:#17191b; --sel-line:#17191b; --sel-ink:#f4f4f5; --sel-bg-brk:#2f4a3f;
-    --tile-bg:rgba(255,255,255,.24); --tile-line:rgba(23,25,27,.4); --tile-ink:#34373a;
-    --panel-bg:#d1d3d6;
-    --track:rgba(23,25,27,.32); --thumb:#17191b;
-    --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
-    --serif:"Helvetica Neue",Helvetica,Arial,sans-serif;
-    --radius:4px; --grain:0; --btn-shadow:none;
-  }
-:root[data-theme="editorial"][data-theme="editor"] body::before{
-    content:"";position:fixed;left:0;right:0;bottom:0;height:40vh;pointer-events:none;z-index:0;
-    background-image:
-      linear-gradient(rgba(23,25,25,.1) 1px,transparent 1px),
-      linear-gradient(90deg,rgba(23,25,25,.1) 1px,transparent 1px);
-    background-size:52px 44px;
-    -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.95),transparent 92%);
-    mask-image:linear-gradient(to top,rgba(0,0,0,.95),transparent 92%);
-  }
-:root[data-theme="editorial"][data-theme="editor"] .topmeta{display:flex;font-size:14px;font-weight:700;letter-spacing:.01em;text-transform:none;color:var(--ink)}
-:root[data-theme="editorial"][data-theme="editor"] header{padding-top:16px}
-:root[data-theme="editorial"][data-theme="editor"] .wordmark{font-family:var(--sans);font-weight:700;font-size:20px}
-:root[data-theme="editorial"][data-theme="editor"] .wordmark em{font-style:normal;font-weight:400}
-:root[data-theme="editorial"][data-theme="editor"] .time{font-weight:500;letter-spacing:-.01em}
-:root[data-theme="editorial"][data-theme="editor"] .state-line{
-    font-style:normal;font-family:var(--sans);font-size:11.5px;font-weight:700;
-    letter-spacing:.2em;text-transform:uppercase;
-  }
-:root[data-theme="editorial"][data-theme="editor"] .pause-q{font-style:normal;font-family:var(--sans);font-size:15px;font-weight:500}
-:root[data-theme="editorial"][data-theme="editor"] .choice h2 em,:root[data-theme="editorial"][data-theme="editor"] .break-setup h2 em{
-    font-style:normal;background:var(--sel-bg);color:var(--sel-ink);padding:0 .16em;
-  }
-:root[data-theme="editorial"][data-theme="editor"] .ring-prog{stroke-width:3}
-:root[data-theme="editorial"][data-theme="editor"] .presets button{padding:9px 14px;font-size:15px;font-weight:500}
-:root[data-theme="editorial"][data-theme="editor"] .opts button{padding:11px 12px;min-width:74px;text-align:left}
-:root[data-theme="editorial"][data-theme="editor"] .range::-webkit-slider-thumb{
-    width:16px;height:6px;border-radius:1px;background:var(--thumb);
-  }
-:root[data-theme="editorial"][data-theme="editor"] .range::-moz-range-thumb{
-    width:16px;height:6px;border-radius:1px;background:var(--thumb);
-  }
-:root[data-theme="editorial"][data-theme="swiss"]{
-    --bg:#ffffff; --ink:#111111; --muted:#5d5d5d; --faint:#8f8f8f;
-    --line:#111111; --line-soft:rgba(17,17,17,.25);
-    --accent:#e2231a; --accent-break:#111111; --danger:#e2231a;
-    --solid-bg:#111111; --solid-ink:#ffffff;
-    --on-accent:#ffffff; --on-break:#ffffff;
-    --sel-bg:#e2231a; --sel-line:#e2231a; --sel-ink:#ffffff; --sel-bg-brk:#111111;
-    --tile-bg:#ffffff; --tile-line:rgba(17,17,17,.35); --tile-ink:#111111;
-    --panel-bg:#ffffff;
-    --track:rgba(17,17,17,.25); --thumb:#111111;
-    --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
-    --serif:"Helvetica Neue",Helvetica,Arial,sans-serif;
-    --radius:0; --grain:0; --btn-shadow:none;
-  }
-:root[data-theme="editorial"][data-theme="swiss"] .time{font-weight:700;letter-spacing:-.03em}
-:root[data-theme="editorial"][data-theme="swiss"] .wordmark{font-weight:700;letter-spacing:-.02em}
-:root[data-theme="editorial"][data-theme="swiss"] .wordmark em{font-style:normal}
-:root[data-theme="editorial"][data-theme="swiss"] .choice h2,:root[data-theme="editorial"][data-theme="swiss"] .break-setup h2{
-    text-transform:uppercase;font-weight:700;line-height:1.05;
-  }
-:root[data-theme="editorial"][data-theme="swiss"] .state-line{font-style:normal;font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
-:root[data-theme="editorial"][data-theme="brutal"]{
-    --bg:#fbf7ee; --ink:#101010; --muted:#4a4a4a; --faint:#7d7d7d;
-    --line:#101010; --line-soft:rgba(16,16,16,.3);
-    --accent:#ffd400; --accent-break:#8ce6b0; --danger:#e5352b;
-    --solid-bg:#101010; --solid-ink:#fbf7ee;
-    --on-accent:#101010; --on-break:#101010;
-    --sel-bg:#ffd400; --sel-line:#101010; --sel-ink:#101010; --sel-bg-brk:#8ce6b0;
-    --tile-bg:#ffffff; --tile-line:#101010; --tile-ink:#101010;
-    --panel-bg:#ffffff;
-    --track:rgba(16,16,16,.3); --thumb:#101010;
-    --sans:var(--mono); --serif:var(--mono);
-    --radius:0; --grain:0;
-    --btn-shadow:4px 4px 0 #101010;
-  }
-:root[data-theme="editorial"][data-theme="brutal"] .btn{border-width:2px}
-:root[data-theme="editorial"][data-theme="brutal"] .btn:hover{transform:translate(2px,2px)}
-:root[data-theme="editorial"][data-theme="brutal"] .btn:active{transform:translate(4px,4px);box-shadow:none}
-:root[data-theme="editorial"][data-theme="brutal"] .presets button,:root[data-theme="editorial"][data-theme="brutal"] .opts button,:root[data-theme="editorial"][data-theme="brutal"] .linkbtn,:root[data-theme="editorial"][data-theme="brutal"] .preview,:root[data-theme="editorial"][data-theme="brutal"] .own button,:root[data-theme="editorial"][data-theme="brutal"] .task-add-trigger{border-width:2px}
-:root[data-theme="editorial"][data-theme="brutal"] nav button,:root[data-theme="editorial"][data-theme="brutal"] .theme-card,:root[data-theme="editorial"][data-theme="brutal"] .task .box{box-shadow:none}
-:root[data-theme="editorial"][data-theme="brutal"] .time{font-weight:700}
-:root[data-theme="editorial"][data-theme="brutal"] .state-line{font-style:normal;letter-spacing:.06em}
-:root[data-theme="editorial"][data-theme="brutal"] .choice h2,:root[data-theme="editorial"][data-theme="brutal"] .break-setup h2{font-weight:700;text-transform:uppercase}
-:root[data-theme="editorial"][data-theme="brutal"] .wordmark{font-weight:700}
-:root[data-theme="editorial"][data-theme="brutal"] .wordmark em{font-style:normal}
-:root[data-theme="editorial"][data-theme="terminal"]{
-    --bg:#0b0f0c; --ink:#d9ffe8; --muted:#79b391; --faint:#467a5c;
-    --line:rgba(53,224,127,.4); --line-soft:rgba(53,224,127,.18);
-    --accent:#35e07f; --accent-break:#67d9f5; --danger:#ff6b6b;
-    --solid-bg:#35e07f; --solid-ink:#06130b;
-    --on-accent:#06130b; --on-break:#06130b;
-    --sel-bg:rgba(53,224,127,.14); --sel-line:#35e07f; --sel-ink:#d9ffe8; --sel-bg-brk:rgba(103,217,245,.16);
-    --tile-bg:rgba(53,224,127,.05); --tile-line:rgba(53,224,127,.3); --tile-ink:#9ad4b3;
-    --panel-bg:#0e1411;
-    --track:rgba(53,224,127,.3); --thumb:#35e07f;
-    --sans:var(--mono); --serif:var(--mono);
-    --radius:0; --grain:0; --btn-shadow:none;
-  }
-:root[data-theme="editorial"][data-theme="terminal"] body::before{
-    content:"";position:fixed;inset:0;pointer-events:none;z-index:55;
-    background:repeating-linear-gradient(to bottom,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);
-  }
-:root[data-theme="editorial"][data-theme="terminal"] .wordmark{font-weight:700}
-:root[data-theme="editorial"][data-theme="terminal"] .wordmark em{font-style:normal;color:var(--accent)}
-:root[data-theme="editorial"][data-theme="terminal"] .time{font-weight:600}
-:root[data-theme="editorial"][data-theme="terminal"] .state-line{font-style:normal;letter-spacing:.1em}
-:root[data-theme="editorial"][data-theme="terminal"] .choice h2 em{font-style:normal}
-:root[data-theme="editorial"][data-theme="paper"]{
-    --bg:#f7f3ec; --ink:#2a2621; --muted:#7d7466; --faint:#a89e8d;
-    --line:rgba(42,38,33,.8); --line-soft:rgba(42,38,33,.18);
-    --accent:#bf6b43; --accent-break:#6d8266; --danger:#a83a2a;
-    --solid-bg:#2a2621; --solid-ink:#f7f3ec;
-    --on-accent:#f7f3ec; --on-break:#f7f3ec;
-    --sel-bg:rgba(191,107,67,.12); --sel-line:#bf6b43; --sel-ink:#2a2621; --sel-bg-brk:rgba(109,130,102,.16);
-    --tile-bg:rgba(42,38,33,.03); --tile-line:rgba(42,38,33,.3); --tile-ink:#7d7466;
-    --panel-bg:#f2ede3;
-    --track:rgba(42,38,33,.25); --thumb:#2a2621;
-    --radius:2px; --grain:.05; --btn-shadow:none;
-  }
-:root[data-theme="editorial"][data-theme="riso"]{
-    --bg:#f6f0e2; --ink:#1f1c17; --muted:#6b655a; --faint:#a49b8a;
-    --line:rgba(31,28,23,.85); --line-soft:rgba(31,28,23,.22);
-    --accent:#f4622f; --accent-break:#0078bf; --danger:#f15060;
-    --solid-bg:#f4622f; --solid-ink:#fff8ef;
-    --on-accent:#fff8ef; --on-break:#fff8ef;
-    --sel-bg:rgba(244,98,47,.16); --sel-line:#f4622f; --sel-ink:#1f1c17; --sel-bg-brk:rgba(0,120,191,.14);
-    --tile-bg:rgba(255,255,255,.5); --tile-line:rgba(31,28,23,.45); --tile-ink:#1f1c17;
-    --panel-bg:#fbf7ec;
-    --track:rgba(31,28,23,.3); --thumb:#f4622f;
-    --radius:5px; --grain:.06; --btn-shadow:none;
-  }
-:root[data-theme="editorial"][data-theme="riso"] .wordmark{text-shadow:1.5px 1.5px 0 rgba(244,98,47,.45),3px 3px 0 rgba(0,120,191,.25)}
-:root[data-theme="editorial"][data-theme="riso"] .choice h2,:root[data-theme="editorial"][data-theme="riso"] .break-setup h2{text-transform:uppercase;font-weight:700}
-:root[data-theme="editorial"][data-theme="riso"] .time{font-weight:700;letter-spacing:0}
-:root[data-theme="editorial"][data-theme="riso"] .state-line{font-style:normal}
-:root[data-theme="editorial"][data-theme="blueprint"]{
-    --bg:#0f2b45; --ink:#e9f2fa; --muted:#9db9cf; --faint:#6d8ba3;
-    --line:rgba(233,242,250,.55); --line-soft:rgba(233,242,250,.22);
-    --accent:#ffc53d; --accent-break:#ff8a5c; --danger:#ff6b6b;
-    --solid-bg:#ffc53d; --solid-ink:#0f2b45;
-    --on-accent:#0f2b45; --on-break:#0f2b45;
-    --sel-bg:rgba(255,197,61,.18); --sel-line:#ffc53d; --sel-ink:#e9f2fa; --sel-bg-brk:rgba(255,138,92,.2);
-    --tile-bg:rgba(233,242,250,.06); --tile-line:rgba(233,242,250,.4); --tile-ink:#c6d9e8;
-    --panel-bg:#123252;
-    --track:rgba(233,242,250,.35); --thumb:#ffc53d;
-    --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
-    --serif:var(--mono);
-    --radius:2px; --grain:0; --btn-shadow:none;
-  }
-:root[data-theme="editorial"][data-theme="blueprint"] body::before{
-    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-    background-image:
-      linear-gradient(rgba(190,225,255,.07) 1px,transparent 1px),
-      linear-gradient(90deg,rgba(190,225,255,.07) 1px,transparent 1px);
-    background-size:34px 34px;
-  }
-:root[data-theme="editorial"][data-theme="blueprint"] .wordmark{
-    font-family:var(--sans);font-weight:700;font-size:19px;letter-spacing:.05em;text-transform:uppercase;
-  }
-:root[data-theme="editorial"][data-theme="blueprint"] .wordmark em{font-style:normal;color:var(--accent)}
-:root[data-theme="editorial"][data-theme="blueprint"] .state-line{font-style:normal;letter-spacing:.08em}
-:root[data-theme="editorial"][data-theme="blueprint"] .kicker{color:var(--accent)}
-:root[data-theme="editorial"][data-theme="blueprint"] .choice h2 em{font-style:normal;color:var(--accent)}
 @media  (max-width:520px){:root[data-theme="editorial"] .wrap{padding:0 18px 64px}
 :root[data-theme="editorial"] .wordmark{font-size:22px}
 :root[data-theme="editorial"] .wordmark small{display:none}
@@ -1211,6 +1042,9 @@
   :root .task-controls{gap:7px}
   :root .task-edit-trigger{padding:7px 6px}
 }
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
+}
 </style>
 <script>
 /* тема — до первой отрисовки, чтобы не мигало */
@@ -1246,7 +1080,7 @@ try{
 
   <!-- ======= ТАЙМЕР ======= -->
   <section class="timer-section" id="timerSection">
-    <div class="state-line" id="stateLine">Начнём?</div>
+    <div class="state-line" id="stateLine" aria-live="polite">Начнём?</div>
 
     <div class="ring-wrap" id="ringWrap">
       <svg width="300" height="300" viewBox="0 0 300 300">
@@ -1368,7 +1202,11 @@ try{
       <button id="breakCustomBtn" data-snd="confirm">задать</button>
     </div>
     <div class="own-hint" id="bHint" role="status"></div>
-    <div class="break-note">30 минут по умолчанию. Свой срок — пресетом или вводом; начать перерыв можно в любой момент.</div>
+    <div class="controls" id="breakControls">
+      <button class="btn" id="breakStartBtn" data-snd="confirm">Начать перерыв</button>
+      <button class="btn text" id="breakBackBtn" data-snd="tap">← к выбору</button>
+    </div>
+    <div class="break-note">30 минут по умолчанию. Свой срок — пресетом или вводом. Перерыв начинается по кнопке и завершает цепочку потока.</div>
   </section>
 
   <!-- ======= ЗАДАЧИ ======= -->
@@ -1441,6 +1279,7 @@ const DEFAULT_FOCUS = 15 * 60;
 const DEFAULT_BREAK = 30 * 60;
 const MIN_DURATION = 15;        // секунд — меньше просто нет смысла
 const MAX_DURATION = 3 * 60 * 60;
+const CHAIN_MIN_SEC = 2 * 60;   // цепочка потока растёт только за сессии от 2 минут
 const CIRC = 892.2;             // 2π·142
 const TASK_MIN_MIN = 1, TASK_MIN_MAX = 999;   // рабочие минуты задачи
 const TASK_MIN_STEP = 5;                      // шаг кнопок −/+
@@ -1480,6 +1319,7 @@ const els = {
   endEarly: $('endEarlyBtn'), endBreak: $('endBreakBtn'),
   continueBtn: $('continueBtn'), toBreakBtn: $('toBreakBtn'), finishBtn: $('finishBtn'),
   bMin: $('bMin'), bSec: $('bSec'), breakCustomBtn: $('breakCustomBtn'), bHint: $('bHint'),
+  breakStart: $('breakStartBtn'), breakBack: $('breakBackBtn'),
   pausePanel: $('pausePanel'), pauseQ: $('pauseQ'), pausePresets: $('pausePresets'), pauseStatus: $('pauseStatus'),
   pMin: $('pMin'), pSec: $('pSec'), pApply: $('pApply'), pHint: $('pHint'),
   soundToggle: $('soundToggle'), soundPanel: $('soundPanel'),
@@ -1545,15 +1385,15 @@ Object.keys(data.history).forEach(k => {
 const st = data.settings;
 if (typeof st.focusSec !== 'number' && st.focusMin) st.focusSec = st.focusMin * 60;
 if (typeof st.breakSec !== 'number' && st.breakMin) st.breakSec = st.breakMin * 60;
-if (typeof st.masterVol === 'number') S.masterVol = Math.max(0, Math.min(1, st.masterVol));
+if (Number.isFinite(st.masterVol)) S.masterVol = Math.max(0, Math.min(1, st.masterVol));
 else if (st.sound === false) S.masterVol = 0;      // старая настройка «звук выкл»
 S.sound = S.masterVol > 0;
 if (st.alarm && ALARMS[st.alarm]) S.alarm = st.alarm;
-if (typeof st.alarmVol === 'number') S.alarmVol = st.alarmVol;
+if (Number.isFinite(st.alarmVol)) S.alarmVol = Math.max(0, Math.min(1, st.alarmVol));
 if (st.ambient && AMBIENTS[st.ambient]) S.ambient = st.ambient;
-if (typeof st.ambientVol === 'number') S.ambientVol = st.ambientVol;
-if (typeof st.focusSec === 'number' && st.focusSec >= MIN_DURATION) S.focusSec = st.focusSec;
-if (typeof st.breakSec === 'number' && st.breakSec >= MIN_DURATION) S.breakSec = st.breakSec;
+if (Number.isFinite(st.ambientVol)) S.ambientVol = Math.max(0, Math.min(1, st.ambientVol));
+if (Number.isFinite(st.focusSec) && st.focusSec >= MIN_DURATION) S.focusSec = Math.min(st.focusSec, MAX_DURATION);
+if (Number.isFinite(st.breakSec) && st.breakSec >= MIN_DURATION) S.breakSec = Math.min(st.breakSec, MAX_DURATION);
 S.totalSec = S.focusSec;
 S.leftSec = S.focusSec;
 
@@ -1752,6 +1592,30 @@ function bumpActiveTask(seconds) {          // сессия закончилас
   S.credited = total;
 }
 
+/* ---------- цепочка потока ----------
+   Растёт за сессии от CHAIN_MIN_SEC (случайный тык в 15 секунд — не звено).
+   Живёт не дольше 6 часов и завершается перерывом. */
+function expireChain() {
+  if (data.chainAt && Date.now() - data.chainAt > 6 * 3600e3) S.chain = 0;
+}
+function noteChain(spentSec) {
+  expireChain();
+  if (Math.round(spentSec) < CHAIN_MIN_SEC) return;
+  S.chain += 1;
+  data.chainAt = Date.now();
+  data.bestChain = Math.max(data.bestChain, S.chain);
+}
+
+/* ---------- экраны выбора и перерыва живут между перезагрузками ---------- */
+let lastChoice = { spent: 0, stopped: false };
+function setUi(screen, info) {
+  data.ui = { screen, spent: (info && info.spent) || 0, stopped: !!(info && info.stopped) };
+  store.save(data);
+}
+function clearUi() {
+  if (data.ui) { data.ui = null; store.save(data); }
+}
+
 /* ============================================================
    ЗВУК — записи через Web Audio. Буферы декодируются один раз.
    ============================================================ */
@@ -1920,7 +1784,10 @@ function draw() {
 }
 function updateTitle(m, s) {
   const base = 'Flow Focus — таймер входа в поток';
-  if (S.paused) { document.title = `${clock(S.leftSec)} · пауза`; return; }
+  if (S.paused) {
+    document.title = `${clock(S.leftSec)} · пауза${S.mode === 'break' ? ' (перерыв)' : ''}`;
+    return;
+  }
   if (!S.running || S.mode === 'idle' || S.mode === 'choice' || S.mode === 'breakSetup') {
     document.title = base;
     return;
@@ -1946,7 +1813,7 @@ function setMode(mode) {
   els.pause.disabled = !S.running;
   els.endEarly.hidden = !(mode === 'focus' && (S.running || S.paused));
   els.endBreak.hidden = !(mode === 'break' && (S.running || S.paused));
-  els.start.textContent = S.paused ? 'Вернуться' : (isBreak ? 'Начать перерыв' : 'Начать');
+  els.start.textContent = S.paused ? 'Вернуться' : 'Начать';
   els.chain.classList.toggle('show', S.chain >= 2);
   els.chain.textContent = 'цепочка потока · ×' + S.chain;
   draw();
@@ -1959,7 +1826,8 @@ function saveSession() {
   data.session = {
     mode: S.mode, totalSec: S.totalSec, leftSec: S.leftSec,
     running: S.running, paused: S.paused,
-    endAt: S.endAt, pauseEndAt: S.pauseEndAt, pauseChosen: S.pauseChosen, chain: S.chain,
+    endAt: S.endAt, pauseEndAt: S.pauseEndAt, pauseChosen: S.pauseChosen, pauseEnded: S.pauseEnded,
+    chain: S.chain,
     credited: S.credited,
   };
   store.save(data);
@@ -1970,6 +1838,7 @@ function clearSession() {
 }
 
 function beginRunning(mode) {
+  clearUi();
   S.mode = mode;
   S.running = true;
   S.paused = false;
@@ -1977,7 +1846,8 @@ function beginRunning(mode) {
   S.pauseLeft = null;
   S.pauseEnded = false;
   S.endAt = Date.now() + S.leftSec * 1000;
-  if (mode === 'focus') S.credited = 0;      // новая сессия — с нуля
+  if (mode === 'focus') { expireChain(); S.credited = 0; }   // новая сессия — с нуля
+  if (mode === 'break') S.chain = 0;             // перерыв завершает цепочку потока
   setMode(mode);
   if (mode === 'break') {
     setLine('Перерыв', 'break');
@@ -2002,7 +1872,7 @@ function startTimer() {
 function pauseTimer() {
   if (!S.running) return;
   /* фиксируем остаток по метке времени — тики не важны */
-  S.leftSec = Math.max(1, Math.ceil((S.endAt - Date.now()) / 1000));
+  S.leftSec = Math.max(0, Math.ceil((S.endAt - Date.now()) / 1000));
   S.running = false;
   S.paused = true;
   S.pauseEndAt = null;
@@ -2130,6 +2000,7 @@ function goIdle(line) {
   setLine(line || 'Начнём?', '');
   els.sub.textContent = '';
   clearSession();
+  clearUi();
   persist();
   renderTasks();                            // сессии больше нет — задача показывает записанное
   draw();
@@ -2138,9 +2009,7 @@ function goIdle(line) {
 function onTimerEnd() {
   if (S.mode === 'focus') {
     /* --- фокус завершён: НЕ навязываем перерыв. Предлагаем выбор. --- */
-    S.chain += 1;
-    data.chainAt = Date.now();
-    data.bestChain = Math.max(data.bestChain, S.chain);
+    noteChain(S.totalSec);
     recordSession(S.totalSec, 'полная');
     if (S.sound) audio.playAlarm(S.alarm, S.alarmVol);
     S.running = false;
@@ -2154,19 +2023,35 @@ function onTimerEnd() {
   }
 }
 
-function showChoice(elapsedSec) {
+function showChoice(elapsedSec, stopped) {
   const spent = elapsedSec || S.totalSec;
+  lastChoice = { spent, stopped: !!stopped };
+  setUi('choice', lastChoice);
   const chained = S.chain >= 2;
   $('choiceTitle').innerHTML = chained ? 'Ты всё ещё в <em>потоке</em>' : 'Ты в <em>потоке</em>';
   $('choiceText').textContent = chained
-    ? `Цепочка — ${S.chain} ${plural(S.chain, 'сессия', 'сессии', 'сессий')} подряд. Пока держится, продолжай.`
-    : `${humanSec(spent)} позади. Продолжить поток или перерыв — решаешь ты.`;
+    ? (stopped ? `Сессия остановлена на ${humanSec(spent)}. ` : '')
+      + `Цепочка — ${S.chain} ${plural(S.chain, 'сессия', 'сессии', 'сессий')} подряд. Пока держится, продолжай.`
+    : `${humanSec(spent)} позади${stopped ? ' — сессия остановлена' : ''}. Продолжить поток или перерыв — решаешь ты.`;
   clearTimeInputs(els.nMin, els.nSec);
   hint(els.nHint, '');
   updateContinueLabel();
   setMode('choice');
   renderStats();
   renderTasks();
+}
+function showBreakSetup() {
+  setMode('breakSetup');
+  S.totalSec = S.breakSec;
+  S.leftSec = S.breakSec;
+  setUi('breakSetup', lastChoice);
+  refreshPresets();
+  draw();
+}
+function startBreak() {
+  S.totalSec = S.breakSec;
+  S.leftSec = S.breakSec;
+  beginRunning('break');
 }
 
 /* ---------- действия ---------- */
@@ -2183,12 +2068,9 @@ els.endEarly.onclick = () => {
     goIdle('Начнём?');
     return;
   }
-  S.chain += 1;
-  data.chainAt = Date.now();
-  data.bestChain = Math.max(data.bestChain, S.chain);
+  noteChain(spent);
   recordSession(spent, 'частичная');
-  setLine('Сессия остановлена', '');
-  showChoice(spent);
+  showChoice(spent, true);
   clearSession();
 };
 els.endBreak.onclick = () => {
@@ -2200,13 +2082,9 @@ els.continueBtn.onclick = () => {          // главный сценарий: �
   S.leftSec = S.focusSec;
   beginRunning('focus');
 };
-els.toBreakBtn.onclick = () => {           // перерыв — только по желанию
-  setMode('breakSetup');
-  S.totalSec = S.breakSec;
-  S.leftSec = S.breakSec;
-  refreshPresets();
-  draw();
-};
+els.toBreakBtn.onclick = showBreakSetup;    // перерыв — только по желанию
+els.breakStart.onclick = startBreak;
+els.breakBack.onclick = () => showChoice(lastChoice.spent, lastChoice.stopped);  // передумал — назад к выбору
 els.finishBtn.onclick = () => {            // осознанный конец дня
   S.chain = 0;
   goIdle('На сегодня — всё');
@@ -2248,6 +2126,16 @@ function setFocusDuration(total) {          // длина сессии: и пе�
 function updateContinueLabel() {
   els.continueBtn.textContent = `Продолжить · ещё ${humanSec(S.focusSec)}`;
 }
+function setBreakDuration(total) {          // длина перерыва: пресет или своё время — без старта
+  S.breakSec = total;
+  persist();
+  if (S.mode === 'breakSetup') {
+    S.totalSec = total;
+    S.leftSec = total;
+    draw();
+    refreshPresets();
+  }
+}
 function refreshPresets() {
   renderPresets(els.focusPresets, FOCUS_PRESETS, S.focusSec, m => {
     setFocusDuration(m * 60);
@@ -2259,24 +2147,19 @@ function refreshPresets() {
     hint(els.nHint, '');
   });
   renderPresets(els.breakPresets, BREAK_PRESETS, S.breakSec, m => {
-    S.breakSec = m * 60;
-    persist();
-    if (S.mode === 'breakSetup') {
-      S.totalSec = S.breakSec;
-      S.leftSec = S.breakSec;
-      draw();
-      beginRunning('break');
-    }
+    setBreakDuration(m * 60);
     clearTimeInputs(els.bMin, els.bSec);
-    refreshPresets();
   });
 }
 function clearTimeInputs(minEl, secEl) { minEl.value = ''; secEl.value = ''; }
 
 function readDuration(minEl, secEl) {
-  const m = parseInt(minEl.value, 10) || 0;
-  const s = parseInt(secEl.value, 10) || 0;
-  return { m, s, total: m * 60 + s };
+  /* Number, а не parseInt: «1e3» и «0.5» должны значить 1000 и 0.5, а не 1 и 0 */
+  const mRaw = minEl.value.trim(), sRaw = secEl.value.trim();
+  const m = Number(mRaw), s = Number(sRaw);
+  const mm = (mRaw === '' || !Number.isFinite(m)) ? 0 : m;
+  const ss = (sRaw === '' || !Number.isFinite(s)) ? 0 : s;
+  return { m: mm, s: ss, total: Math.round(mm * 60 + ss) };
 }
 function hint(el, text) {
   el.textContent = text || '';
@@ -2311,12 +2194,10 @@ function applyBreakDuration() {
   if (s > 59) return hint(els.bHint, 'секунды — от 0 до 59');
   if (total < MIN_DURATION) return hint(els.bHint, 'минимум 15 секунд');
   if (total > MAX_DURATION) return hint(els.bHint, 'максимум 3 часа');
-  S.breakSec = total;
-  persist();
-  S.totalSec = total;
-  S.leftSec = total;
-  refreshPresets();
-  beginRunning('break');
+  setBreakDuration(total);
+  clearTimeInputs(els.bMin, els.bSec);
+  hint(els.bHint, '');
+  els.bMin.blur(); els.bSec.blur();
 }
 function applyPauseDuration() {
   if (!S.paused) return;
@@ -2390,8 +2271,8 @@ els.masterVol.oninput = () => {
   } else if (wasMuted && S.mode === 'focus' && S.running) {
     syncAmbient(true);              // вернули звук — возвращаем и фон
   }
-  persist();
 };
+els.masterVol.onchange = () => persist();   // в хранилище — по отпусканию, не на каждый шаг слайдера
 els.alarmOpts.onclick = e => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -2423,15 +2304,17 @@ els.statsBtn.onclick = () => {
 els.alarmVol.oninput = () => {
   S.alarmVol = els.alarmVol.value / 100;
   els.alarmVal.textContent = Math.round(S.alarmVol * 100) + '%';
-  persist();
 };
-els.alarmVol.onchange = () => { if (S.sound) audio.playAlarm(S.alarm, S.alarmVol); };
+els.alarmVol.onchange = () => {
+  persist();
+  if (S.sound) audio.playAlarm(S.alarm, S.alarmVol);
+};
 els.ambientVol.oninput = () => {
   S.ambientVol = els.ambientVol.value / 100;
   els.ambientVal.textContent = Math.round(S.ambientVol * 100) + '%';
-  persist();
   if (audio.ambSrc) audio.ambGain.gain.linearRampToValueAtTime(S.ambientVol, audio.ctx.currentTime + 0.15);
 };
+els.ambientVol.onchange = () => persist();
 els.previewAlarm.onclick = () => { audio.ensure(); audio.playAlarm(S.alarm, S.alarmVol); };
 els.previewAmbient.onclick = () => {
   audio.ensure();
@@ -2697,9 +2580,10 @@ function renderFinishAt() {
     els.finishAt.textContent = open.length ? 'план по времени выполнен' : '';
     return;
   }
-  const remainingSec = open.reduce((sum, t) => sum + Math.max(0, t.minutes * 60 - (t.spentSec || 0)), 0);
+  // Остаток работы — с живым временем текущей сессии, как и «Осталось»; иначе прогноз уплывает.
+  const remainingSec = open.reduce((sum, t) => sum + Math.max(0, t.minutes * 60 - (t.spentSec || 0) - liveSeconds(t)), 0);
   const runs = Math.ceil(remainingSec / S.focusSec);       // целыми сессиями текущей длины
-  const end = new Date(Date.now() + runs * S.focusSec * 1000);
+  const end = new Date(Date.now() + remainingSec * 1000);
   els.finishAt.textContent =
     `Осталось ${left} мин · ${runs} ${plural(runs, 'сессия', 'сессии', 'сессий')} по ${humanSec(S.focusSec)} — закончишь к ${pad2(end.getHours())}:${pad2(end.getMinutes())}`;
 }
@@ -2761,8 +2645,11 @@ const daySessions = k => (data.history[k] || {}).sessions || 0;
 
 function renderStats() {
   const today = dayKey();
-  els.stSessions.textContent = daySessions(today);
-  els.stMinutes.textContent = dayMinutes(today);
+  const todaySessions = daySessions(today), todayMinutes = dayMinutes(today);
+  els.stSessions.textContent = todaySessions;
+  els.stSessions.nextElementSibling.textContent = plural(todaySessions, 'сессия', 'сессии', 'сессий') + ' сегодня';
+  els.stMinutes.textContent = todayMinutes;
+  els.stMinutes.nextElementSibling.textContent = plural(todayMinutes, 'минута', 'минуты', 'минут') + ' в потоке';
   els.stChain.textContent = data.bestChain;
 
   const days = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
@@ -2877,7 +2764,7 @@ document.addEventListener('keydown', e => {
     if (S.paused) { audio.playUI('confirm'); resumeTimer(); }
     else if (S.running) { audio.playUI('tap'); pauseTimer(); }
     else if (S.mode === 'idle' || S.mode === 'break') { audio.playUI('confirm'); startTimer(); }
-    else if (S.mode === 'breakSetup') { audio.playUI('confirm'); beginRunning('break'); }
+    else if (S.mode === 'breakSetup') { audio.playUI('confirm'); startBreak(); }
     /* на экране выбора пробел намеренно ничего не делает — чтобы не продлить сессию случайно */
   } else if ((e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К') && !S.running && !S.paused) {
     audio.playUI('tap');
@@ -2902,15 +2789,20 @@ function restoreSession() {
 
   S.totalSec = s.totalSec;
   S.chain = s.chain || 0;
+  if (s.mode === 'break') S.chain = 0;      // перерыв завершает цепочку (в т.ч. старые записи)
   S.credited = s.credited || 0;
 
   if (s.paused) {
     S.paused = true;
     S.running = false;
-    S.leftSec = Math.max(1, s.leftSec || 1);
+    S.leftSec = Math.max(0, s.leftSec || 0);
     S.pauseEndAt = s.pauseEndAt || null;
     S.pauseChosen = s.pauseChosen || 'indef';
-    if (S.pauseEndAt && S.pauseEndAt <= now) {
+    S.pauseEnded = !!s.pauseEnded;
+    if (S.pauseEnded) {
+      S.pauseEndAt = null;
+      S.pauseLeft = 0;
+    } else if (S.pauseEndAt && S.pauseEndAt <= now) {
       S.pauseEnded = true;
       S.pauseEndAt = null;
       S.pauseLeft = 0;
@@ -2952,9 +2844,7 @@ function restoreSession() {
   /* сессия закончилась, пока вкладка была закрыта */
   if (s.mode === 'focus') {
     S.running = false; S.paused = false;
-    S.chain = (s.chain || 0) + 1;
-    data.chainAt = Date.now();
-    data.bestChain = Math.max(data.bestChain, S.chain);
+    noteChain(s.totalSec);
     recordSession(s.totalSec, 'полная');
     showChoice(s.totalSec);
   } else {
@@ -2979,7 +2869,15 @@ renderTasks();
 renderStats();
 draw();
 if (!restoreSession()) {
-  setDurationInitial();
+  const ui = data.ui;
+  if (ui && (ui.screen === 'choice' || ui.screen === 'breakSetup')) {
+    /* экран выбора и экран перерыва переживают перезагрузку */
+    lastChoice = { spent: ui.spent || 0, stopped: !!ui.stopped };
+    if (ui.screen === 'choice') showChoice(lastChoice.spent, lastChoice.stopped);
+    else showBreakSetup();
+  } else {
+    setDurationInitial();
+  }
 }
 function setDurationInitial() {
   S.totalSec = S.focusSec;
