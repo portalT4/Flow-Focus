@@ -1,5 +1,8 @@
 # Flow Focus
 
+[![Поддержать проект — CloudTips](https://img.shields.io/badge/%D0%9F%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%B0%D1%82%D1%8C_%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82-CloudTips-eab543?style=for-the-badge&labelColor=1a1408&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCc%2BPHBhdGggZmlsbD0nJTIzMDAwJyBkPSdNMTIgMjFzLTgtNS4zLTgtMTFhNC42IDQuNiAwIDAgMSA4LTMgNC42IDQuNiAwIDAgMSA4IDNjMCA1LjctOCAxMS04IDExeicvPjwvc3ZnPg%3D%3D)](https://pay.cloudtips.ru/p/314e7969)
+[![Telegram-канал — @X3aBapkaTriangle](https://img.shields.io/badge/Telegram--%D0%BA%D0%B0%D0%BD%D0%B0%D0%BB-%40X3aBapkaTriangle-26A5E4?style=for-the-badge&labelColor=0d1a12&logo=telegram&logoColor=white)](https://t.me/X3aBapkaTriangle)
+
 Таймер для тех, кому трудно начать работу. Его задача — помочь войти в состояние потока, дать стартовое время, чтобы начать работать, а после продолжать, пока не устанешь.
 
 ## Почему не Помодоро?
@@ -26,9 +29,10 @@ Flow Focus устроен иначе. После сессии приложени
 
 Flow Focus бесплатный: без регистрации, без рекламы и без платной версии. Если таймер помогает — автора можно поддержать любой суммой через CloudTips:
 
-**[pay.cloudtips.ru/p/314e7969](https://pay.cloudtips.ru/p/314e7969)**
+[![Поддержать проект — CloudTips](https://img.shields.io/badge/%D0%9F%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%B0%D1%82%D1%8C_%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82-CloudTips-eab543?style=for-the-badge&labelColor=1a1408&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCc%2BPHBhdGggZmlsbD0nJTIzMDAwJyBkPSdNMTIgMjFzLTgtNS4zLTgtMTFhNC42IDQuNiAwIDAgMSA4LTMgNC42IDQuNiAwIDAgMSA4IDNjMCA1LjctOCAxMS04IDExeicvPjwvc3ZnPg%3D%3D)](https://pay.cloudtips.ru/p/314e7969)
+[![Telegram-канал — @X3aBapkaTriangle](https://img.shields.io/badge/Telegram--%D0%BA%D0%B0%D0%BD%D0%B0%D0%BB-%40X3aBapkaTriangle-26A5E4?style=for-the-badge&labelColor=0d1a12&logo=telegram&logoColor=white)](https://t.me/X3aBapkaTriangle)
 
-Сайт проекта: **https://portalT4.github.io/Flow-Focus/**
+Сайт проекта: **https://portalT4.github.io/Flow-Focus/**. Новости проекта и заметки о разработке — в [Telegram-канале](https://t.me/X3aBapkaTriangle).
 
 ## Лицензия
 
