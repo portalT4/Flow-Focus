@@ -1266,7 +1266,6 @@ try{
     <div class="own-hint" id="bHint" role="status"></div>
     <div class="controls" id="breakControls">
       <button class="btn" id="breakStartBtn" data-snd="confirm">Начать перерыв</button>
-      <button class="btn text" id="breakBackBtn" data-snd="tap">← к выбору</button>
     </div>
     <div class="break-note">30 минут по умолчанию. Свой срок — пресетом или вводом. Перерыв начинается по кнопке и завершает цепочку потока.</div>
   </section>
@@ -1389,7 +1388,7 @@ const els = {
   endEarly: $('endEarlyBtn'), endBreak: $('endBreakBtn'),
   continueBtn: $('continueBtn'), toBreakBtn: $('toBreakBtn'), finishBtn: $('finishBtn'),
   bMin: $('bMin'), bSec: $('bSec'), breakCustomBtn: $('breakCustomBtn'), bHint: $('bHint'),
-  breakStart: $('breakStartBtn'), breakBack: $('breakBackBtn'),
+  breakStart: $('breakStartBtn'),
   modeFocus: $('modeFocus'), modeBreak: $('modeBreak'), modeBar: $('modeBar'),
   pausePanel: $('pausePanel'), pauseQ: $('pauseQ'), pausePresets: $('pausePresets'), pauseStatus: $('pauseStatus'),
   pMin: $('pMin'), pSec: $('pSec'), pApply: $('pApply'), pHint: $('pHint'),
@@ -2440,7 +2439,6 @@ els.toBreakBtn.onclick = () => { setModeTab('break'); };
 els.breakStart.onclick = startBreak;
 els.modeFocus.onclick = () => setModeTab('focus');
 els.modeBreak.onclick = () => setModeTab('break');
-els.breakBack.onclick = () => showChoice(lastChoice.spent, lastChoice.stopped);  // передумал — назад к выбору
 els.finishBtn.onclick = () => {            // осознанный конец дня
   S.chain = 0;
   goIdle('На сегодня — всё');
