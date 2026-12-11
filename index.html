@@ -1171,7 +1171,7 @@ try{
       </div>
     </div>
 
-    <p class="sound-note">Колокол, чаша, дерево, сигнал и четыре фоновых шума — записи, а не синтез. Плюс короткие звуки на нажатия. Всё лежит локально и играет без интернета.</p>
+    <p class="sound-note">Будильник, колокол, чаша, дерево, сигнал и четыре фоновых шума — записи, а не синтез. Плюс короткие звуки на нажатия. Всё лежит локально и играет без интернета.</p>
   </section>
 
   <!-- ======= ВЫБОР ПОСЛЕ СЕССИИ ======= -->
@@ -1297,7 +1297,10 @@ const CIRC = 892.2;             // 2π·142
 const TASK_MIN_MIN = 1, TASK_MIN_MAX = 999;   // рабочие минуты задачи
 const TASK_MIN_STEP = 5;                      // шаг кнопок −/+
 
+/* Alarm — звонок, а не «дзынь»: звонит несколько заходов подряд, чтобы его
+   нельзя было пропустить, вернувшись к экрану через полминуты. */
 const ALARMS = {
+  alarm:  { label: 'будильник', file: 'assets/audio/alarm.mp3' },
   bell:   { label: 'колокол', file: 'assets/audio/bell.mp3' },
   chime:  { label: 'чаша',    file: 'assets/audio/chime.mp3' },
   wood:   { label: 'дерево',  file: 'assets/audio/wood.mp3' },
@@ -1368,7 +1371,7 @@ const S = {
   chain: 0,
   masterVol: 0.8,          // общая громкость; 0 = выключено
   sound: true,             // = masterVol > 0
-  alarm: 'bell',
+  alarm: 'alarm',
   alarmVol: 0.75,
   ambient: 'none',
   ambientVol: 0.30,
@@ -1402,6 +1405,9 @@ if (Number.isFinite(st.masterVol)) S.masterVol = Math.max(0, Math.min(1, st.mast
 else if (st.sound === false) S.masterVol = 0;      // старая настройка «звук выкл»
 S.sound = S.masterVol > 0;
 if (st.alarm && ALARMS[st.alarm]) S.alarm = st.alarm;
+/* Один раз переводим старый выбор «колокол» на новый сигнал-будильник:
+   он громче и его сложнее пропустить. Кто выбрал колокол осознанно — вернёт. */
+if (st.alarmVersion !== 1) { S.alarm = 'alarm'; st.alarmVersion = 1; }
 if (Number.isFinite(st.alarmVol)) S.alarmVol = Math.max(0, Math.min(1, st.alarmVol));
 if (st.ambient && AMBIENTS[st.ambient]) S.ambient = st.ambient;
 if (Number.isFinite(st.ambientVol)) S.ambientVol = Math.max(0, Math.min(1, st.ambientVol));
@@ -1436,6 +1442,7 @@ function persist() {
     masterVol: S.masterVol, alarm: S.alarm, alarmVol: S.alarmVol,
     ambient: S.ambient, ambientVol: S.ambientVol,
     focusSec: S.focusSec, breakSec: S.breakSec,
+    alarmVersion: 1,
   };
   data.chain = S.chain;
   store.save(data);
@@ -1634,7 +1641,7 @@ function clearUi() {
    ============================================================ */
 const audio = {
   ctx: null, buffers: {}, ambSrc: null, ambGain: null, ambName: 'none',
-  ambToken: 0, previewTimer: null,
+  ambToken: 0, previewTimer: null, alarmToken: 0, _scheduled: [], pendingAlarm: false,
   ensure() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -1672,6 +1679,10 @@ const audio = {
     this.buffers[name] = buf;
     return buf;
   },
+  preloadAlarm() {
+    const def = ALARMS[S.alarm];
+    if (def) this.load('alarm:' + S.alarm, def.file).catch(() => {});
+  },
   preloadUI() {
     if (this._uiPreloaded) return;
     this._uiPreloaded = true;
@@ -1696,15 +1707,67 @@ const audio = {
     if (!def) return;
     try {
       const buf = await this.load('alarm:' + key, def.file);
-      const ctx = this.ctx;
-      const src = ctx.createBufferSource(), g = ctx.createGain();
-      g.gain.value = vol;
-      src.buffer = buf;
-      src.connect(g).connect(audio.master || ctx.destination);
-      src.start();
+      const ctx = this.ensure();
+      if (!ctx) return;
+      this.startBuffer(buf, vol, 0, ++this.alarmToken);
     } catch (e) {
       fallbackBell(vol);           // если файл не открылся (например, file://)
     }
+  },
+  /* Заранее ставим сигнал в очередь AudioContext. В отличие от setInterval,
+     это не душится в фоновой вкладке: аудио-движок держит свои часы сам. */
+  async scheduleAlarm(key, vol, atMs) {
+    if (!S.sound) return;
+    const def = ALARMS[key];
+    if (!def) return;
+    try {
+      const buf = await this.load('alarm:' + key, def.file);
+      if (!S.sound) return;
+      /* Загрузка и декодирование идут своим темпом: задержку считаем
+         заново, уже после того как буфер готов. */
+      const whenSec = (atMs - Date.now()) / 1000;
+      if (whenSec <= 0.05) return;        // момент прошёл — звонок сделает тик
+      const ctx = this.ensure();
+      if (!ctx) return;
+      this.startBuffer(buf, vol, whenSec, ++this.alarmToken);
+    } catch (e) { /* основной сигнал всё равно прозвучит через тик/watchdog */ }
+  },
+  startBuffer(buf, vol, whenSec, token) {
+    const ctx = this.ensure();
+    if (!ctx || !buf) return null;
+    this._alarmToken = token;
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    g.gain.value = vol;
+    src.buffer = buf;
+    src.connect(g).connect(this.master || ctx.destination);
+    const item = { src, at: Date.now() + Math.max(0, whenSec || 0) * 1000 };
+    src.onended = () => {
+      try { g.disconnect(); src.disconnect(); } catch (e) {}
+      const i = this._scheduled.indexOf(item);
+      if (i >= 0) this._scheduled.splice(i, 1);
+    };
+    src.start(ctx.currentTime + Math.max(0, whenSec || 0));
+    if (whenSec > 0.05) this._scheduled.push(item);
+    return item;
+  },
+  /* Сигнал уже поставлен в очередь на этот момент? Если да — второй раз
+     звонить не нужно: аудио-движок сам начнёт буфер в нужную секунду. */
+  hasScheduledAt(atMs, tolMs = 2000) {
+    return this._scheduled.some(it => Math.abs(it.at - atMs) <= tolMs);
+  },
+  /* Снять сигналы, которые ещё не начали звучать. Уже играющий
+     не трогаем: обрывать звонок на середине — хуже, чем доиграть. */
+  cancelScheduledAlarm() {
+    const now = Date.now();
+    const keep = [];
+    this._scheduled.forEach(it => {
+      if (it.at - now > 150) {
+        try { it.src.onended = null; it.src.stop(0); } catch (e) {}
+      } else {
+        keep.push(it);
+      }
+    });
+    this._scheduled = keep;
   },
   /* Каждое переключение получает токен: если пока грузился новый звук
      пользователь выбрал другой (или нажал паузу), устаревший не заиграет. */
@@ -1784,6 +1847,77 @@ function fallbackBell(vol = 0.7) {
 }
 
 /* ============================================================
+   НАДЁЖНЫЙ СИГНАЛ ОКОНЧАНИЯ
+   Тик (setInterval) в фоновой вкладке браузер душит до раза в минуту,
+   поэтому момент мы фиксируем двумя механизмами сразу:
+   1) таймер в веб-воркере — его браузер не притормаживает так, как setInterval;
+   2) планирование напрямую в AudioContext — звук играет «по часам» аудио-движка,
+      даже если вкладка спит и тик не успел сработать.
+   Плюс watchdog на возврате во вкладку: если время уже вышло, а сигнала не было,
+   звук всё равно прозвучит (на случай, когда аудио «замерло» в спящем браузере).
+   ============================================================ */
+const alarmSched = {
+  pauseId: 0,
+  sessionId: 0,
+  worker: null,
+  watchdogArmed: false,
+  workerOn() {
+    if (this.worker) return;
+    try {
+      const src = 'let t=null;onmessage=e=>{clearTimeout(t);if(e.data&&e.data.arm){t=setTimeout(()=>postMessage(e.data.kind==="pause"?"pause":"session"),Math.max(0,e.data.ms))}};';
+      this.worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+      this.worker.onmessage = e => {
+        const now = Date.now();
+        if (e.data === 'pause') {
+          if (S.paused && this.pauseId && now >= this.pauseId - 1500) onPauseEnd(true);
+        } else if (e.data === 'session') {
+          if (S.running && !S.paused && this.sessionId && now >= this.sessionId - 1500) onTimerEnd(true);
+        }
+      };
+    } catch (e) { this.worker = null; }
+  },
+  arm(kind, ms) {
+    if (kind === 'pause') this.pauseId = Date.now() + ms;
+    else this.sessionId = Date.now() + ms;
+    this.workerOn();
+    if (this.worker) this.worker.postMessage({ arm: true, kind, ms });
+    this.armWatchdog();
+  },
+  clear(kind) {
+    if (kind === 'pause') this.pauseId = 0;
+    else this.sessionId = 0;
+    if (this.worker) this.worker.postMessage({ arm: true, kind, ms: 7 * 24 * 3600e3 });
+    this.armWatchdog();
+  },
+  clearAll() {
+    this.clear('pause');
+    this.clear('session');
+  },
+  /* запасной слой: возврат во вкладку после сна */
+  armWatchdog() {
+    if (this.watchdogArmed) return;
+    this.watchdogArmed = true;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return;
+      const now = Date.now();
+      const fresh = ms => ms && now - ms < 120e3;      // сигнал опоздал не больше двух минут
+      if (S.paused && this.pauseId && now >= this.pauseId) onPauseEnd(!fresh(this.pauseId));
+      else if (S.running && !S.paused && this.sessionId && now >= this.sessionId) onTimerEnd(!fresh(this.sessionId));
+      else if (!audio.ctx) audio.ensure();             // вернулись во вкладку — будим звук
+      setTimeout(flushPendingAlarm, 120);              // звук мог «оттаять» с задержкой
+    });
+  }
+};
+/* Планируем звук в AudioContext на момент окончания: даже проснувшийся
+   позже тик не «съест» сигнал — звук уже стоит в очереди аудио-движка. */
+function scheduleAlarmAt(kind, atMs) {
+  if (!S.sound || !ALARMS[S.alarm]) return;
+  if (atMs - Date.now() <= 50) return;      // момент уже наступил — звонок сделает тик
+  audio.cancelScheduledAlarm();             // в очереди всегда ровно один сигнал
+  audio.scheduleAlarm(S.alarm, S.alarmVol * (kind === 'pause' ? 0.85 : 1), atMs);
+}
+
+/* ============================================================
    ОТРИСОВКА
    ============================================================ */
 function draw() {
@@ -1859,6 +1993,7 @@ function beginRunning(mode) {
   S.pauseLeft = null;
   S.pauseEnded = false;
   S.endAt = Date.now() + S.leftSec * 1000;
+  armSessionAlarm();
   if (mode === 'focus') { expireChain(); S.credited = 0; }   // новая сессия — с нуля
   if (mode === 'break') S.chain = 0;             // перерыв завершает цепочку потока
   setMode(mode);
@@ -1874,6 +2009,7 @@ function beginRunning(mode) {
   }
   saveSession();
   draw();
+  if (S.mode === 'focus') audio.preloadAlarm();   // сигнал уже в памяти к концу сессии
 }
 
 function startTimer() {
@@ -1892,6 +2028,8 @@ function pauseTimer() {
   S.pauseLeft = null;
   S.pauseEnded = false;
   S.pauseChosen = 'indef';
+  alarmSched.clear('session');
+  audio.cancelScheduledAlarm();
   els.pauseQ.textContent = S.mode === 'break'
     ? 'Пауза в перерыве? На сколько минут поставить?'
     : 'Короткая пауза во время сессии? На сколько минут поставить?';
@@ -1915,6 +2053,7 @@ function resumeTimer() {
   S.pauseChosen = 'indef';
   S.running = true;
   S.endAt = Date.now() + S.leftSec * 1000;
+  armSessionAlarm();
   setMode(S.mode);
   if (S.mode === 'break') {
     setLine('Перерыв', 'break');
@@ -1939,21 +2078,71 @@ function setPauseDuration(sec) {
     S.pauseLeft = sec;
   }
   S.pauseEnded = false;
+  if (sec) armPauseAlarm(); else { alarmSched.clear('pause'); audio.cancelScheduledAlarm(); }
   renderPausePresets();
   renderPauseStatus();
   saveSession();
 }
 
-function onPauseEnd() {
+/* Пауза / сессия заканчиваются в одном месте, чтобы сигнал не потерялся.
+   Параметр тихий: секунды и так истекли по часам, звонить не нужно —
+   пауза закончилась, пока вкладка спала. */
+function onPauseEnd(quiet) {
+  if (!S.paused || S.pauseEnded) return;
   S.pauseEnded = true;
+  const endedAt = S.pauseEndAt || Date.now();
   S.pauseEndAt = null;
   S.pauseLeft = 0;
-  if (S.sound) audio.playAlarm(S.alarm, S.alarmVol * 0.85);
+  alarmSched.clear('pause');
+  if (!quiet) playAlarmSound('pause', endedAt);
+  else audio.cancelScheduledAlarm();
   setLine('Пауза закончилась — возвращайся', 'pause');
   els.sub.textContent = 'сессия на месте — продолжай, когда будешь готов';
   renderPausePresets();
   renderPauseStatus();
   saveSession();
+}
+
+/* ---------- сигнал окончания: всегда через него ---------- */
+function armSessionAlarm() {
+  if (!S.running || S.paused || !S.endAt) return;
+  const ms = S.endAt - Date.now();
+  if (ms <= 0) return;
+  alarmSched.arm('session', ms);
+  scheduleAlarmAt('session', S.endAt);
+}
+function armPauseAlarm() {
+  if (!S.paused || !S.pauseEndAt) return;
+  alarmSched.arm('pause', Math.max(0, S.pauseEndAt - Date.now()));
+  scheduleAlarmAt('pause', S.pauseEndAt);
+}
+/* Звонок ровно один. Если сигнал уже стоит в очереди AudioContext и его
+   время наступило — он зазвучит сам, второй не нужен. */
+function playAlarmSound(kind, atMs) {
+  if (!S.sound) return;
+  const at = atMs || Date.now();
+  const ctx = audio.ensure();
+  /* Браузер мог «заморозить» звук до первого действия пользователя.
+     Тогда ни запланированный сигнал, ни новый не прозвучит — запоминаем
+     его и отдаём на первом клике или возврате во вкладку. */
+  if (!ctx || ctx.state === 'suspended') {
+    audio.pendingAlarm = true;
+    if (ctx) ctx.resume().catch(() => {});
+    return;
+  }
+  if (audio.hasScheduledAt(at)) return;   // аудио уже начнёт буфер само — не дублируем
+  audio.cancelScheduledAlarm();
+  audio.playAlarm(S.alarm, S.alarmVol * (kind === 'pause' ? 0.85 : 1));
+}
+/* Разморозить звук и отдать сигнал, который не смог прозвучать. */
+function flushPendingAlarm() {
+  if (!audio.pendingAlarm) return;
+  const ctx = audio.ensure();
+  if (ctx && ctx.state === 'suspended') { ctx.resume().catch(() => {}); }
+  if (ctx && ctx.state !== 'suspended') {
+    audio.pendingAlarm = false;
+    audio.playAlarm(S.alarm, S.alarmVol);
+  }
 }
 
 function renderPausePresets() {
@@ -2008,6 +2197,8 @@ function goIdle(line) {
   S.pauseEnded = false;
   S.totalSec = S.focusSec;
   S.leftSec = S.focusSec;
+  alarmSched.clearAll();
+  audio.cancelScheduledAlarm();
   syncAmbient(false);
   setMode('idle');
   setLine(line || 'Начнём?', '');
@@ -2019,18 +2210,29 @@ function goIdle(line) {
   draw();
 }
 
-function onTimerEnd() {
+/* timerId определяет сессию: повторные вызовы (тик, воркер, watchdog, AudioContext)
+   за одну и ту же сессию не должны записывать время и звонить дважды. */
+let timerDoneId = 0;
+function onTimerEnd(quiet) {
+  if (!S.running || S.paused) return;
+  const id = S.endAt || 0;
+  if (id && timerDoneId === id) return;
+  timerDoneId = id;
+  alarmSched.clear('session');
+  const endedAt = S.endAt || Date.now();
   if (S.mode === 'focus') {
     /* --- фокус завершён: НЕ навязываем перерыв. Предлагаем выбор. --- */
     noteChain(S.totalSec);
     recordSession(S.totalSec, 'полная');
-    if (S.sound) audio.playAlarm(S.alarm, S.alarmVol);
+    if (!quiet) playAlarmSound('session', endedAt);
+    else audio.cancelScheduledAlarm();
     S.running = false;
     S.paused = false;
     showChoice(S.totalSec);
     clearSession();
   } else if (S.mode === 'break') {
-    if (S.sound) audio.playAlarm(S.alarm, S.alarmVol);
+    if (!quiet) playAlarmSound('session', endedAt);
+    else audio.cancelScheduledAlarm();
     S.chain = 0;
     goIdle('Перерыв окончен');
   }
@@ -2076,6 +2278,8 @@ els.endEarly.onclick = () => {
   S.running = false;
   S.paused = false;
   S.pauseEndAt = null;
+  alarmSched.clearAll();
+  audio.cancelScheduledAlarm();
   syncAmbient(false);
   if (spent < 15) {                       // меньше 15 секунд — это отмена, а не сессия
     goIdle('Начнём?');
@@ -2292,7 +2496,11 @@ els.alarmOpts.onclick = e => {
   S.alarm = b.dataset.k;
   persist();
   refreshSoundUI();
+  audio.preloadAlarm();
   if (S.sound) audio.playAlarm(S.alarm, S.alarmVol);
+  /* сессия идёт — переставляем будущий сигнал на новый звук */
+  if (S.paused) { audio.cancelScheduledAlarm(); armPauseAlarm(); }
+  else if (S.running) { audio.cancelScheduledAlarm(); armSessionAlarm(); }
 };
 els.ambientOpts.onclick = e => {
   const b = e.target.closest('button');
@@ -2734,26 +2942,32 @@ els.exportBtn.onclick = () => {
    ТИКЕР — один на всё, точность по меткам времени
    ============================================================ */
 let lastPauseShown = null;
+/* Сигнал опоздал: вкладка спала и проспала момент. Если прошло больше
+   нескольких секунд, звонок уже был (его поставили в аудио заранее) —
+   второй раз не звоним, только досчитываем состояние. */
+const LATE_MS = 5000;
 function tick() {
   if (S.paused) {
     if (S.pauseEndAt) {
-      const left = Math.max(0, Math.ceil((S.pauseEndAt - Date.now()) / 1000));
+      const raw = S.pauseEndAt - Date.now();
+      const left = Math.max(0, Math.ceil(raw / 1000));
       if (left !== S.pauseLeft) {
         S.pauseLeft = left;
         renderPauseStatus();
       }
-      if (left <= 0) onPauseEnd();
+      if (left <= 0) onPauseEnd(raw < -LATE_MS);
     }
     return;
   }
   if (!S.running || !S.endAt) return;
-  const left = Math.max(0, Math.ceil((S.endAt - Date.now()) / 1000));
+  const raw = S.endAt - Date.now();
+  const left = Math.max(0, Math.ceil(raw / 1000));
   if (left !== S.leftSec) {
     S.leftSec = left;
     draw();
     if (S.mode === 'focus') renderLiveTask();
   }
-  if (left <= 0) onTimerEnd();
+  if (left <= 0) onTimerEnd(raw < -LATE_MS);
 }
 setInterval(tick, 250);
 
@@ -2827,6 +3041,7 @@ function restoreSession() {
       : 'Короткая пауза во время сессии? На сколько минут поставить?';
     setLine(S.pauseEnded ? 'Пауза закончилась — возвращайся' : 'Пауза', 'pause');
     els.sub.textContent = 'время сессии не тратится — вернись, когда будешь готов';
+    if (S.pauseEndAt) alarmSched.arm('pause', Math.max(0, S.pauseEndAt - now));
     renderPausePresets();
     renderPauseStatus();
     setMode(s.mode);
@@ -2849,6 +3064,7 @@ function restoreSession() {
       els.sub.textContent = 'не думай о времени — думай о задаче';
       syncAmbient(true);
     }
+    alarmSched.arm('session', Math.max(0, s.endAt - now));
     draw();
     renderTasks();
     return true;
@@ -2871,6 +3087,18 @@ function restoreSession() {
 /* ============================================================
    СТАРТ
    ============================================================ */
+/* Браузер разрешает звук только после действия пользователя. Первый клик
+   по странице «размораживает» AudioContext и подгружает сигнал, чтобы
+   звонок в конце сессии или паузы не остался тихим. */
+function wakeAudio() {
+  const ctx = audio.ensure();
+  audio.preloadAlarm();
+  if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+  flushPendingAlarm();
+}
+['pointerdown', 'keydown', 'touchstart'].forEach(ev =>
+  document.addEventListener(ev, wakeAudio, { capture: true, passive: true }));
+
 els.introDismiss.onclick = () => { els.intro.hidden = true; };
 syncAddMinutes();
 renderSoundUI();
