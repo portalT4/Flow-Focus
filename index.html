@@ -132,6 +132,30 @@
     display:flex;justify-content:center;align-items:center;gap:8px;
     margin:28px 0 4px;flex-wrap:wrap;
   }
+:root:not([data-theme="editorial"]) .mode-bar{display:flex;justify-content:center;margin:0 0 6px}
+:root:not([data-theme="editorial"]) .mode-switch{
+    display:inline-flex;gap:4px;padding:4px;
+    background:var(--tile-bg);border:1px solid var(--tile-line);border-radius:999px;
+    margin:2px auto 22px;
+  }
+:root:not([data-theme="editorial"]) .mode-switch .mode{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:9px 20px;border:0;border-radius:999px;background:transparent;
+    color:var(--tile-ink);cursor:pointer;
+    font:600 11px var(--sans);letter-spacing:.13em;text-transform:uppercase;
+    transition:.18s;
+  }
+:root:not([data-theme="editorial"]) .mode-switch .mode:hover{color:var(--ink);background:var(--card-bg)}
+:root:not([data-theme="editorial"]) .mode-switch .mode[aria-selected="true"]{
+    color:var(--on-accent);background:var(--accent);
+  }
+:root:not([data-theme="editorial"]) body.break-mode .mode-switch .mode[aria-selected="true"]{
+    color:var(--on-break);background:var(--accent-break);
+  }
+:root:not([data-theme="editorial"]) .mode-switch .mode-ico{font-size:13px;line-height:1;opacity:.9}
+@media(max-width:520px){
+  :root:not([data-theme="editorial"]) .mode-switch .mode{padding:8px 14px;font-size:10px;letter-spacing:.1em}
+}
 :root:not([data-theme="editorial"]) .presets button{
     background:var(--tile-bg);border:1px solid var(--tile-line);border-radius:var(--btn-radius);
     cursor:pointer;color:var(--tile-ink);
@@ -680,6 +704,28 @@
   }
 :root[data-theme="editorial"] .chain-line.show{opacity:1}
 :root[data-theme="editorial"] .sub-line{font-size:13.5px;color:var(--muted);min-height:20px;margin-top:6px}
+:root[data-theme="editorial"] .mode-bar{display:flex;justify-content:center;margin:0 0 8px}
+:root[data-theme="editorial"] .mode-switch{
+    display:inline-flex;gap:2px;margin:4px auto 20px;
+    border-bottom:1px solid var(--line-soft);padding-bottom:0;
+  }
+:root[data-theme="editorial"] .mode-switch .mode{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:10px 18px;border:0;background:transparent;cursor:pointer;
+    color:var(--faint);font:600 11px var(--sans);letter-spacing:.16em;text-transform:uppercase;
+    border-bottom:1px solid transparent;margin-bottom:-1px;transition:.18s;
+  }
+:root[data-theme="editorial"] .mode-switch .mode:hover{color:var(--ink)}
+:root[data-theme="editorial"] .mode-switch .mode[aria-selected="true"]{
+    color:var(--accent);border-bottom-color:var(--accent);
+  }
+:root[data-theme="editorial"] body.break-mode .mode-switch .mode[aria-selected="true"]{
+    color:var(--accent-break);border-bottom-color:var(--accent-break);
+  }
+:root[data-theme="editorial"] .mode-switch .mode-ico{font-size:13px;line-height:1;opacity:.85}
+@media(max-width:520px){
+  :root[data-theme="editorial"] .mode-switch .mode{padding:9px 12px;font-size:10px;letter-spacing:.11em}
+}
 :root[data-theme="editorial"] .presets{
     display:flex;justify-content:center;align-items:center;gap:7px;
     margin:30px 0 4px;flex-wrap:wrap;
@@ -1081,10 +1127,18 @@ try{
   <section class="intro" id="intro" aria-labelledby="introTitle">
     <div class="intro-copy">
       <h2 id="introTitle">Как работает таймер</h2>
-      <p>Чтобы начать работу, выбери время (по умолчанию — 15 минут) и нажми «Начать». После сессии можно продолжить, взять перерыв или закончить. Перерыв не начинается автоматически.</p>
+      <p>Чтобы начать работу, выбери время (по умолчанию — 15 минут) и нажми «Начать». Сверху переключаются «Фокус» и «Перерыв»: перерыв можно поставить в любой момент, независимо от сессии. После сессии можно продолжить, взять перерыв или закончить — сам по себе он не начинается.</p>
     </div>
     <button class="intro-dismiss" id="introDismiss" type="button" aria-label="Скрыть вступление" title="Скрыть вступление">×</button>
   </section>
+
+  <!-- ======= РЕЖИМ: фокус / перерыв (как вкладки у Pomofocus) ======= -->
+  <div class="mode-bar" id="modeBar">
+    <div class="mode-switch" id="modeSwitch" role="tablist" aria-label="Режим таймера">
+      <button class="mode" id="modeFocus" role="tab" aria-selected="true" data-snd="select"><span class="mode-ico" aria-hidden="true">◐</span>Фокус</button>
+      <button class="mode" id="modeBreak" role="tab" aria-selected="false" data-snd="select"><span class="mode-ico" aria-hidden="true">☕</span>Перерыв</button>
+    </div>
+  </div>
 
   <!-- ======= ТАЙМЕР ======= -->
   <section class="timer-section" id="timerSection">
@@ -1336,6 +1390,7 @@ const els = {
   continueBtn: $('continueBtn'), toBreakBtn: $('toBreakBtn'), finishBtn: $('finishBtn'),
   bMin: $('bMin'), bSec: $('bSec'), breakCustomBtn: $('breakCustomBtn'), bHint: $('bHint'),
   breakStart: $('breakStartBtn'), breakBack: $('breakBackBtn'),
+  modeFocus: $('modeFocus'), modeBreak: $('modeBreak'), modeBar: $('modeBar'),
   pausePanel: $('pausePanel'), pauseQ: $('pauseQ'), pausePresets: $('pausePresets'), pauseStatus: $('pauseStatus'),
   pMin: $('pMin'), pSec: $('pSec'), pApply: $('pApply'), pHint: $('pHint'),
   soundToggle: $('soundToggle'), soundPanel: $('soundPanel'),
@@ -1740,7 +1795,15 @@ const audio = {
     g.gain.value = vol;
     src.buffer = buf;
     src.connect(g).connect(this.master || ctx.destination);
-    const item = { src, at: Date.now() + Math.max(0, whenSec || 0) * 1000 };
+    const item = { src, at: Date.now() + Math.max(0, whenSec || 0) * 1000, frozen: false };
+    /* Следим за состоянием контекста до момента старта: если он засыпал,
+       сигнал вряд ли прозвучал — тогда разрешим живой звонок. */
+    if (whenSec > 0.05) {
+      const watch = setInterval(() => {
+        if (ctx.state === 'suspended') item.frozen = true;
+        if (Date.now() > item.at + 500) clearInterval(watch);
+      }, 250);
+    }
     src.onended = () => {
       try { g.disconnect(); src.disconnect(); } catch (e) {}
       const i = this._scheduled.indexOf(item);
@@ -1755,13 +1818,21 @@ const audio = {
   hasScheduledAt(atMs, tolMs = 2000) {
     return this._scheduled.some(it => Math.abs(it.at - atMs) <= tolMs);
   },
+  /* Пока страница была скрыта или звук заморожен, запланированный буфер
+     мог не прозвучать. Тогда его нельзя считать «уже прозвенел». */
+  wasFrozen(atMs, tolMs = 2000) {
+    const hit = this._scheduled.find(it => Math.abs(it.at - atMs) <= tolMs);
+    if (!hit) return false;
+    const ctx = this.ctx;
+    return !!(ctx && (ctx.state === 'suspended' || hit.frozen));
+  },
   /* Снять сигналы, которые ещё не начали звучать. Уже играющий
      не трогаем: обрывать звонок на середине — хуже, чем доиграть. */
-  cancelScheduledAlarm() {
+  cancelScheduledAlarm(graceMs = 150) {
     const now = Date.now();
     const keep = [];
     this._scheduled.forEach(it => {
-      if (it.at - now > 150) {
+      if (it.at - now > graceMs) {
         try { it.src.onended = null; it.src.stop(0); } catch (e) {}
       } else {
         keep.push(it);
@@ -1951,6 +2022,8 @@ function setMode(mode) {
   document.body.classList.toggle('break-mode', isBreak || mode === 'breakSetup');
   els.ringWrap.classList.toggle('flowing', mode === 'focus' && S.running);
   els.timerSection.style.display = (mode === 'choice' || mode === 'breakSetup') ? 'none' : 'block';
+  /* на экране выбора есть свои кнопки — вкладки там только мешают */
+  els.modeBar.style.display = mode === 'choice' ? 'none' : '';
   els.choice.classList.toggle('show', mode === 'choice');
   els.breakSetup.classList.toggle('show', mode === 'breakSetup');
   els.focusSetup.style.display = mode === 'idle' ? 'block' : 'none';
@@ -1963,6 +2036,7 @@ function setMode(mode) {
   els.start.textContent = S.paused ? 'Вернуться' : 'Начать';
   els.chain.classList.toggle('show', S.chain >= 2);
   els.chain.textContent = 'цепочка потока · ×' + S.chain;
+  refreshModeTabs();
   draw();
 }
 
@@ -2130,7 +2204,10 @@ function playAlarmSound(kind, atMs) {
     if (ctx) ctx.resume().catch(() => {});
     return;
   }
-  if (audio.hasScheduledAt(at)) return;   // аудио уже начнёт буфер само — не дублируем
+  /* Если буфер уже стоит в очереди, но контекст был заморожен (вкладка
+     спала / браузер придержал звук), запланированный сигнал не прозвучит.
+     В этом случае дубль нужен — это не «второй звонок», а первый живой. */
+  if (audio.hasScheduledAt(at) && !audio.wasFrozen(at)) return;
   audio.cancelScheduledAlarm();
   audio.playAlarm(S.alarm, S.alarmVol * (kind === 'pause' ? 0.85 : 1));
 }
@@ -2198,7 +2275,10 @@ function goIdle(line) {
   S.totalSec = S.focusSec;
   S.leftSec = S.focusSec;
   alarmSched.clearAll();
-  audio.cancelScheduledAlarm();
+  /* Сигнал не должен отменяться: его могли включить за мгновение до этого
+     (конец перерыва), и cancel обрывал звонок в самом начале. Отменяем
+     только то, что ещё не начало звучать. */
+  audio.cancelScheduledAlarm(400);
   syncAmbient(false);
   setMode('idle');
   setLine(line || 'Начнём?', '');
@@ -2269,6 +2349,63 @@ function startBreak() {
   beginRunning('break');
 }
 
+/* ---------- режимы: «Фокус» и «Перерыв» как вкладки, независимые от сессии ----------
+   Раньше перерыв начинался только с экрана выбора после сессии. Теперь он
+   доступен всегда: переключение сверху открывает экран перерыва со своим
+   временем, а кнопка «Начать перерыв» запускает его без привязки к фокусу. */
+function setModeTab(mode) {
+  /* mode: 'focus' | 'break' */
+  const tabScreen = S.mode === 'break' || S.mode === 'breakSetup' ? 'break' : 'focus';
+  /* Клик по уже активной вкладке ничего не трогает — даже на паузе:
+     пауза и сессия должны пережить случайное нажатие. */
+  if (mode === tabScreen) return;
+  if (S.running || S.paused) {
+    /* Уходим с текущей вкладки во время сессии или паузы: аккуратно
+       завершаем её, как «Завершить сейчас», чтобы время не потерялось. */
+    stopCurrent(mode === 'break' ? 'breakSetup' : 'idle');
+  }
+  if (mode === 'break') {
+    /* Если только что была сессия/выбор — экран перерыва, иначе сразу настройка */
+    showBreakSetup();
+  } else {
+    goIdle('Начнём?');
+  }
+  refreshModeTabs();
+}
+/* Остановить текущее (сессию или паузу), запомнив прожитое время,
+   и перейти в нужный экран без экрана выбора. */
+function stopCurrent(next) {
+  const spent = Math.max(0, S.totalSec - S.leftSec);
+  const wasBreak = S.mode === 'break';
+  S.running = false;
+  S.paused = false;
+  S.pauseEndAt = null;
+  S.pauseLeft = null;
+  S.pauseEnded = false;
+  alarmSched.clearAll();
+  audio.cancelScheduledAlarm();
+  syncAmbient(false);
+  if (!wasBreak && spent >= 15) {
+    recordSession(spent, 'частичная');       // noteChain уже сделан за сессию
+  }
+  if (wasBreak || spent < 15) S.chain = 0;
+  clearSession();
+  clearUi();
+  if (next === 'breakSetup') {
+    showBreakSetup();
+  } else {
+    goIdle('Начнём?');
+  }
+  refreshModeTabs();
+}
+function refreshModeTabs() {
+  if (!els.modeFocus || !els.modeBreak) return;
+  const onBreak = S.mode === 'break' || S.mode === 'breakSetup';
+  els.modeFocus.setAttribute('aria-selected', String(!onBreak));
+  els.modeBreak.setAttribute('aria-selected', String(onBreak));
+  document.body.classList.toggle('break-mode', onBreak);
+}
+
 /* ---------- действия ---------- */
 els.start.onclick = startTimer;
 els.pause.onclick = pauseTimer;
@@ -2299,8 +2436,10 @@ els.continueBtn.onclick = () => {          // главный сценарий: �
   S.leftSec = S.focusSec;
   beginRunning('focus');
 };
-els.toBreakBtn.onclick = showBreakSetup;    // перерыв — только по желанию
+els.toBreakBtn.onclick = () => { setModeTab('break'); };
 els.breakStart.onclick = startBreak;
+els.modeFocus.onclick = () => setModeTab('focus');
+els.modeBreak.onclick = () => setModeTab('break');
 els.breakBack.onclick = () => showChoice(lastChoice.spent, lastChoice.stopped);  // передумал — назад к выбору
 els.finishBtn.onclick = () => {            // осознанный конец дня
   S.chain = 0;
