@@ -464,6 +464,9 @@ test('пауза восстанавливается, перерыв не зап�
   assert.equal(restored.window.eval('S.running'), false);
   restored.$('#toBreakBtn').click();
   restored.$$('#breakPresets button')[0].click();
+  assert.equal(restored.window.eval('S.mode'), 'breakSetup', 'пресет перерыва задаёт время, а не стартует');
+  assert.equal(restored.$('#timeDisplay').textContent, '05:00');
+  restored.$('#breakStartBtn').click();
   assert.equal(restored.window.eval('S.mode'), 'break');
   restored.$('#endBreakBtn').click();
   assert.equal(restored.window.eval('S.mode'), 'idle');
@@ -493,4 +496,92 @@ test('название задачи не интерпретируется как
   assert.equal(app.window.injected, undefined);
   app.$('.task-edit-trigger').click();
   assert.equal(app.$('#taskList .task-editor-title').value, title);
+});
+
+test('состояние «пауза закончилась» переживает перезагрузку', t => {
+  const app = openApp(t);
+  app.$('#startBtn').click();
+  app.$('#pauseBtn').click();
+  app.window.eval('setPauseDuration(15)');
+  app.window.eval('S.pauseEndAt = Date.now() - 100; tick()');
+  assert.match(app.$('#stateLine').textContent, /Пауза закончилась/);
+  assert.match(app.$('#pauseStatus').textContent, /пауза окончена/);
+  const restored = openApp(t, app.data);
+  assert.match(restored.$('#stateLine').textContent, /Пауза закончилась/);
+  assert.match(restored.$('#pauseStatus').textContent, /пауза окончена/);
+});
+
+test('прогноз окончания не уплывает во время идущей сессии', t => {
+  const app = openApp(t);
+  const w = app.window;
+  const realNow = Date.now;
+  let shift = 0;
+  w.Date.now = () => realNow.call(Date) + shift;
+  addTask(app, 'Тест', '45');
+  app.$$('#focusPresets button')[0].click();               // сессия 5 минут
+  const atStart = app.$('#finishAt').textContent;
+  assert.match(atStart, /Осталось 45 мин · 9 сессий по 5 мин/);
+  app.$('#startBtn').click();
+  shift = 2 * 60 * 1000;                                   // прошло 2 минуты из 5
+  w.eval('tick()');
+  const during = app.$('#finishAt').textContent;
+  assert.match(during, /Осталось 43 мин/);
+  assert.equal(during.slice(-5), atStart.slice(-5), 'время окончания не уплывает: ' + atStart + ' → ' + during);
+});
+
+test('экран выбора и экран перерыва переживают перезагрузку, с перерыва есть путь назад', t => {
+  const app = openApp(t);
+  app.$('#startBtn').click();
+  app.window.eval('S.endAt = Date.now() - 100; tick()');
+  const restored = openApp(t, app.data);
+  assert.equal(restored.window.eval('S.mode'), 'choice');
+  assert.match(restored.$('#choiceText').textContent, /15 мин позади/);
+  restored.$('#toBreakBtn').click();
+  const again = openApp(t, restored.data);
+  assert.equal(again.window.eval('S.mode'), 'breakSetup');
+  again.$('#breakBackBtn').click();
+  assert.equal(again.window.eval('S.mode'), 'choice');
+});
+
+test('короткая сессия не растит цепочку, перерыв её завершает, отмена перерыва — нет', t => {
+  const app = openApp(t);
+  app.$('#startBtn').click();
+  app.window.eval('S.endAt = Date.now() - 100; tick()');   // полная сессия
+  assert.equal(app.window.eval('S.chain'), 1);
+  app.$('#continueBtn').click();
+  app.window.eval('S.totalSec = 900; S.leftSec = 885;');
+  app.$('#endEarlyBtn').click();                           // 15 секунд
+  assert.equal(app.window.eval('S.mode'), 'choice');
+  assert.match(app.$('#choiceText').textContent, /сессия остановлена/);
+  assert.equal(app.window.eval('S.chain'), 1, '15 секунд — не звено цепочки');
+  assert.equal(app.data.bestChain, 1);
+  app.$('#toBreakBtn').click();
+  app.$('#breakBackBtn').click();                          // передумали — цепочка цела
+  assert.equal(app.window.eval('S.chain'), 1);
+  app.$('#toBreakBtn').click();
+  app.$('#breakStartBtn').click();                         // перерыв начался — цепочки нет
+  assert.equal(app.window.eval('S.chain'), 0);
+  assert.equal(app.data.bestChain, 1);
+});
+
+test('подписи статистики склоняются', t => {
+  const app = openApp(t);
+  app.$('#fMin').value = '0';
+  app.$('#fSec').value = '45';
+  app.$('#fApply').click();
+  app.$('#startBtn').click();
+  app.window.eval('S.endAt = Date.now() - 100; tick()');
+  assert.equal(app.$('#stSessions').nextElementSibling.textContent, 'сессия сегодня');
+  assert.equal(app.$('#stMinutes').nextElementSibling.textContent, 'минута в потоке');
+});
+
+test('заголовок вкладки на паузе перерыва упоминает перерыв', t => {
+  const app = openApp(t);
+  app.$('#startBtn').click();
+  app.window.eval('S.endAt = Date.now() - 100; tick()');
+  app.$('#toBreakBtn').click();
+  app.$$('#breakPresets button')[0].click();
+  app.$('#breakStartBtn').click();
+  app.$('#pauseBtn').click();
+  assert.equal(app.window.document.title, '05:00 · пауза (перерыв)');
 });
