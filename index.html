@@ -152,7 +152,7 @@
 :root:not([data-theme="editorial"]) body.break-mode .mode-switch .mode[aria-selected="true"]{
     color:var(--on-break);background:var(--accent-break);
   }
-:root:not([data-theme="editorial"]) .mode-switch .mode-ico{font-size:13px;line-height:1;opacity:.9}
+:root:not([data-theme="editorial"]) .mode-switch .mode-ico{font-size:13px;line-height:1;opacity:.9;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",var(--sans);font-variant-emoji:text}
 @media(max-width:520px){
   :root:not([data-theme="editorial"]) .mode-switch .mode{padding:8px 14px;font-size:10px;letter-spacing:.1em}
 }
@@ -722,7 +722,7 @@
 :root[data-theme="editorial"] body.break-mode .mode-switch .mode[aria-selected="true"]{
     color:var(--accent-break);border-bottom-color:var(--accent-break);
   }
-:root[data-theme="editorial"] .mode-switch .mode-ico{font-size:13px;line-height:1;opacity:.85}
+:root[data-theme="editorial"] .mode-switch .mode-ico{font-size:13px;line-height:1;opacity:.85;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",var(--sans);font-variant-emoji:text}
 @media(max-width:520px){
   :root[data-theme="editorial"] .mode-switch .mode{padding:9px 12px;font-size:10px;letter-spacing:.11em}
 }
@@ -1127,7 +1127,7 @@ try{
   <section class="intro" id="intro" aria-labelledby="introTitle">
     <div class="intro-copy">
       <h2 id="introTitle">Как работает таймер</h2>
-      <p>Чтобы начать работу, выбери время (по умолчанию — 15 минут) и нажми «Начать». Сверху переключаются «Фокус» и «Перерыв»: перерыв можно поставить в любой момент, независимо от сессии. После сессии можно продолжить, взять перерыв или закончить — сам по себе он не начинается.</p>
+      <p>Чтобы начать работу, выбери время (по умолчанию — 15 минут) и нажми «Начать». Сверху переключаются «Фокус» и «Перерыв». После сессии можно продолжить, взять перерыв или закончить — сам по себе он не начинается.</p>
     </div>
     <button class="intro-dismiss" id="introDismiss" type="button" aria-label="Скрыть вступление" title="Скрыть вступление">×</button>
   </section>
@@ -1136,7 +1136,7 @@ try{
   <div class="mode-bar" id="modeBar">
     <div class="mode-switch" id="modeSwitch" role="tablist" aria-label="Режим таймера">
       <button class="mode" id="modeFocus" role="tab" aria-selected="true" data-snd="select"><span class="mode-ico" aria-hidden="true">◐</span>Фокус</button>
-      <button class="mode" id="modeBreak" role="tab" aria-selected="false" data-snd="select"><span class="mode-ico" aria-hidden="true">☕</span>Перерыв</button>
+      <button class="mode" id="modeBreak" role="tab" aria-selected="false" data-snd="select"><span class="mode-ico" aria-hidden="true">◔</span>Перерыв</button>
     </div>
   </div>
 
