@@ -15,7 +15,7 @@
   const language = queryLanguage
     || normalize(saved.language)
     || browserLanguages.map(normalize).find(Boolean)
-    || 'ru';
+    || 'en';
 
   window.FlowFocusInitial = { language, fromQuery: !!queryLanguage };
   document.documentElement.lang = language === 'zh' ? 'zh-CN' : language;

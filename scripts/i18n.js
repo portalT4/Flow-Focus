@@ -11,7 +11,7 @@ const i18n = (() => {
   ];
   const dictionaries = window.FlowFocusLocales || {};
   let current = languages.find(item => item.code === window.FlowFocusInitial?.language)
-    || languages.find(item => item.code === 'ru');
+    || languages.find(item => item.code === 'en');
   let pluralRules = new Intl.PluralRules(current.locale);
 
   function normalize(value) {
@@ -22,8 +22,8 @@ const i18n = (() => {
   }
 
   function translate(key, variables = {}) {
-    const dictionary = dictionaries[current.code] || dictionaries.ru || {};
-    const fallback = dictionaries.ru || {};
+    const dictionary = dictionaries[current.code] || dictionaries.en || {};
+    const fallback = dictionaries.en || {};
     let value = dictionary[key] ?? fallback[key] ?? key;
     if (value && typeof value === 'object') {
       const count = Number(variables.count || 0);
@@ -49,7 +49,7 @@ const i18n = (() => {
   }
 
   function set(code) {
-    const normalized = normalize(code) || 'ru';
+    const normalized = normalize(code) || 'en';
     current = languages.find(item => item.code === normalized);
     pluralRules = new Intl.PluralRules(current.locale);
     document.documentElement.lang = current.code === 'zh' ? 'zh-CN' : current.code;
