@@ -1,0 +1,164 @@
+/* Вступление не перекрывает таймер и доступно при каждой загрузке. */
+:root .sub-line:empty{display:none}
+:root .intro{
+    display:flex;align-items:flex-start;gap:14px;margin-top:22px;
+    padding:15px 16px;border-left:2px solid var(--accent);background:var(--tile-bg);
+  }
+:root .intro-copy{flex:1;min-width:0}
+:root .intro h2{font:600 11px/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+:root .intro p{margin-top:7px;font:400 14px/1.55 var(--sans);color:var(--ink)}
+:root .intro-dismiss{
+    flex:0 0 auto;width:32px;height:32px;margin:-4px -5px 0 0;
+    background:transparent;border:1px solid transparent;border-radius:var(--radius);
+    color:var(--ink);cursor:pointer;font:400 21px/1 var(--sans);
+  }
+:root .intro-dismiss:hover{color:var(--ink);border-color:var(--line)}
+
+/* Добавление и редактирование задачи: название, рабочие минуты, сохранение или отмена. */
+:root .task-editor-plan{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+:root .task-plan-label,:root .task-editor-label{font:600 12px/1.4 var(--sans);color:var(--ink)}
+:root .task-stepper{display:inline-flex;align-items:center;gap:4px}
+:root .task-stepper button,:root .task-stepper input{
+    height:36px;background:var(--tile-bg);border:1px solid var(--tile-line);
+    border-radius:var(--radius);color:var(--ink);text-align:center;
+  }
+:root .task-stepper button{width:36px;padding:0;cursor:pointer;font:400 19px/1 var(--sans)}
+:root .task-stepper button:hover:not(:disabled){border-color:var(--ink)}
+:root .task-stepper button:disabled{opacity:.4;cursor:default}
+:root .task-stepper input{width:48px;padding:3px;font:400 16px/1 var(--sans);appearance:textfield;-moz-appearance:textfield}
+:root .task-stepper input::-webkit-outer-spin-button,:root .task-stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+:root .task-error{font:400 12px/1.45 var(--sans);color:var(--ink);margin-top:8px;padding-left:8px;border-left:2px solid var(--danger)}
+:root .task-error:empty{display:none}
+:root .task-note{font:400 12px/1.5 var(--sans);color:var(--ink);margin-top:14px}
+
+:root .tasks #taskInput::placeholder{color:var(--ink);opacity:.8}
+:root .tasks > .kicker,:root .tasks #finishAt{color:var(--ink)}
+:root[data-theme="riso"] .tasks #addTaskBtn{color:var(--ink)}
+:root .tasks .task{gap:10px}
+:root .tasks .task .box{width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+:root .tasks .task.done .box::after{content:"✓";color:var(--on-accent);font:700 13px/1 var(--sans)}
+:root .tasks .task .t{
+    background:none;border:0;color:var(--ink);cursor:pointer;text-align:left;
+    padding:8px 0;font-family:var(--sans);line-height:1.35;
+  }
+:root .tasks .task .t:hover{text-decoration:underline;text-underline-offset:3px}
+/* Активная задача — та, которой засчитываются минуты фокуса. */
+:root .tasks .task.active{background:var(--sel-bg);box-shadow:inset 3px 0 0 var(--accent)}
+/* Контраст элементов на сплошном фоне активной строки. */
+:root[data-theme="editor"] .tasks .task.active .t,
+:root[data-theme="swiss"] .tasks .task.active .t{color:var(--on-accent)}
+:root[data-theme="editor"] .tasks .task.active .box,
+:root[data-theme="swiss"] .tasks .task.active .box{border-color:var(--on-accent)}
+:root[data-theme="editor"] .tasks .task.active .task-progress,
+:root[data-theme="editor"] .tasks .task.active .task-edit-trigger{
+    color:var(--on-accent);background:transparent;border-color:rgba(244,244,245,.55);
+  }
+:root[data-theme="editor"] .tasks .task.active .task-progress:hover,
+:root[data-theme="editor"] .tasks .task.active .task-edit-trigger:hover{background:rgba(255,255,255,.12)}
+:root .task-controls{flex:0 0 auto;display:flex;align-items:center;gap:10px}
+:root .task-progress,:root .task-edit-trigger{
+    flex:0 0 auto;background:var(--tile-bg);border:1px solid var(--tile-line);
+    border-radius:var(--radius);color:var(--ink);cursor:pointer;min-height:36px;
+  }
+:root .task-progress{padding:5px 8px;font:400 13px var(--serif);font-feature-settings:"tnum" 1;white-space:nowrap}
+:root .task-edit-trigger{padding:7px 9px;font:600 10px var(--sans);letter-spacing:.04em}
+:root .task-progress:hover,:root .task-edit-trigger:hover{color:var(--ink);border-color:var(--ink)}
+:root .task-editor{
+    background:var(--panel-bg);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;margin:8px 0 12px;
+  }
+:root .tasks #taskForm{margin:10px 0 12px}
+:root .task-add-trigger{
+    display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:44px;margin-top:10px;
+    background:transparent;border:1px dashed var(--tile-line);border-radius:var(--radius);
+    color:var(--ink);cursor:pointer;font:600 12px/1.4 var(--sans);letter-spacing:.04em;
+  }
+:root .task-add-trigger:hover{border-color:var(--ink)}
+:root .task-add-trigger .plus{font:400 18px/1 var(--sans)}
+/* Экран после сессии: длительность следующей сессии. */
+:root .choice .next-label{display:block;margin-top:6px;font:600 11px/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+:root .choice .next-setup .presets{margin:10px 0 0;gap:6px}
+:root .choice .next-setup .presets button{padding:6px 10px;font-size:15px}
+:root .choice .next-setup .own{margin-top:10px}
+:root .choice .next-setup .own-hint{margin-top:4px}
+/* Подписи и кнопки блока читаются в каждой теме: --faint и --tile-ink в части тем светлее нормы. */
+:root .choice .next-label,
+:root .choice .next-setup .own{color:var(--muted);color:color-mix(in srgb,var(--muted) 60%,var(--ink))}
+:root .choice .next-setup .presets button:not(.active):not(:hover),
+:root .choice .next-setup .own button:not(:hover){color:var(--tile-ink);color:color-mix(in srgb,var(--tile-ink) 60%,var(--ink))}
+:root[data-theme="editor"] .choice .next-setup .own-hint,
+:root[data-theme="brutal"] .choice .next-setup .own-hint,
+:root[data-theme="riso"] .choice .next-setup .own-hint{color:var(--danger);color:color-mix(in srgb,var(--danger) 55%,var(--ink))}
+:root .task-editor-label{display:block;margin-bottom:7px}
+:root .task-editor-title{
+    display:block;width:100%;padding:10px 11px;margin-bottom:15px;
+    background:var(--tile-bg);border:1px solid var(--tile-line);border-radius:var(--radius);
+    color:var(--ink);font:400 16px/1.3 var(--sans);
+  }
+:root .task-editor-plan .task-plan-label{margin:0}
+:root .task-editor-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+:root .task-editor-actions button{
+    min-height:36px;padding:8px 12px;border:1px solid var(--tile-line);border-radius:var(--radius);
+    background:var(--tile-bg);color:var(--ink);cursor:pointer;font:600 11px var(--sans);
+  }
+:root .task-editor-actions button:hover{border-color:var(--ink)}
+:root .task-editor-actions .task-delete{color:var(--ink);border-color:var(--danger);margin-right:auto}
+:root .task-editor-actions .task-save{background:var(--solid-bg);border-color:var(--solid-bg);color:var(--solid-ink)}
+:root[data-theme="riso"] .task-editor-actions .task-save{color:var(--ink)}
+@media(max-width:420px){
+  :root .intro{margin-top:14px;padding:12px}
+  :root .intro p{font-size:13px;line-height:1.45}
+  :root[data-theme] .timer-section{padding-top:24px}
+  :root[data-theme] .timer-section .ring-wrap{width:min(66vw,250px);height:min(66vw,250px);margin:14px auto 4px}
+  :root[data-theme] #focusSetup .presets{gap:5px;margin-top:18px}
+  :root[data-theme] #focusSetup .presets button{padding:6px 8px;font-size:16px}
+  :root[data-theme] #focusSetup .own{gap:5px;margin-top:12px}
+  :root[data-theme] #focusSetup .own input{width:38px;padding:5px 3px}
+  :root[data-theme] #focusSetup .own button{padding:7px 8px}
+  :root[data-theme] .timer-section .controls{margin-top:18px}
+  /* На узком экране прогресс и «Изменить» уходят под название, если ему остаётся меньше 10em. */
+  :root .tasks .task{flex-wrap:wrap;justify-content:flex-end;row-gap:8px}
+  :root .tasks .task .t{flex:1 1 10em}
+}
+@media(max-width:380px){
+  :root .tasks .task{gap:7px}
+  :root .task-controls{gap:7px}
+  :root .task-edit-trigger{padding:7px 6px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
+}
+:root .language-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft);
+  font:600 10px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+}
+:root .language-row select{
+  min-width:132px;max-width:166px;padding:7px 9px;cursor:pointer;
+  background:var(--panel-bg);border:1px solid var(--tile-line);border-radius:var(--radius);
+  color:var(--ink);font:500 12px/1.3 var(--sans);
+}
+:root .language-row option{background:var(--panel-bg);color:var(--ink)}
+:root .language-row select{font-family:var(--script-fallback),system-ui,sans-serif}
+:root .language-row select:focus-visible{outline:1px solid var(--accent);outline-offset:2px}
+:root:is([data-theme="editorial"],[data-theme="paper"],[data-theme="riso"])[lang="zh-CN"]{
+  --sans:"Noto Sans SC",system-ui,-apple-system,"Segoe UI",Roboto,var(--script-fallback),sans-serif;
+}
+:root:is([data-theme="editorial"],[data-theme="paper"],[data-theme="riso"])[lang="hi"]{
+  --sans:"Noto Sans Devanagari",system-ui,-apple-system,"Segoe UI",Roboto,var(--script-fallback),sans-serif;
+}
+:root:is([data-theme="editorial"],[data-theme="paper"],[data-theme="riso"])[lang="ar"]{
+  --sans:"Noto Sans Arabic",system-ui,-apple-system,"Segoe UI",Roboto,var(--script-fallback),sans-serif;
+}
+:root[dir="rtl"] .intro{border-left:0;border-right:2px solid var(--accent)}
+:root[dir="rtl"] .tasks .task .t{text-align:right}
+:root[dir="rtl"] .tasks .task.active{box-shadow:inset -3px 0 0 var(--accent)}
+:root[dir="rtl"] .task-error{padding-left:0;padding-right:8px;border-left:0;border-right:2px solid var(--danger)}
+:root[dir="rtl"] .task-editor-actions .task-delete{margin-right:0;margin-left:auto}
+:root[dir="rtl"] .time,:root[dir="rtl"] .task-progress,:root[dir="rtl"] .vol-val,:root[dir="rtl"] kbd{direction:ltr;unicode-bidi:isolate}
+@media(max-width:520px){
+  :root[data-theme] .theme-pop{
+    position:fixed;top:76px;left:50%;right:auto;transform:translateX(-50%);
+    width:min(264px,calc(100vw - 28px));max-height:calc(100vh - 92px);overflow-y:auto;
+  }
+}
