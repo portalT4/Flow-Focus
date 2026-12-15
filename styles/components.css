@@ -50,19 +50,75 @@
 :root[data-theme="editor"] .tasks .task.active .box,
 :root[data-theme="swiss"] .tasks .task.active .box{border-color:var(--on-accent)}
 :root[data-theme="editor"] .tasks .task.active .task-progress,
-:root[data-theme="editor"] .tasks .task.active .task-edit-trigger{
+:root[data-theme="editor"] .tasks .task.active .task-menu-trigger{
     color:var(--on-accent);background:transparent;border-color:rgba(244,244,245,.55);
   }
 :root[data-theme="editor"] .tasks .task.active .task-progress:hover,
-:root[data-theme="editor"] .tasks .task.active .task-edit-trigger:hover{background:rgba(255,255,255,.12)}
+:root[data-theme="editor"] .tasks .task.active .task-menu-trigger:hover{background:rgba(255,255,255,.12)}
 :root .task-controls{flex:0 0 auto;display:flex;align-items:center;gap:10px}
-:root .task-progress,:root .task-edit-trigger{
+:root .task-progress,:root .task-menu-trigger{
     flex:0 0 auto;background:var(--tile-bg);border:1px solid var(--tile-line);
     border-radius:var(--radius);color:var(--ink);cursor:pointer;min-height:36px;
   }
 :root .task-progress{padding:5px 8px;font:400 13px var(--serif);font-feature-settings:"tnum" 1;white-space:nowrap}
-:root .task-edit-trigger{padding:7px 9px;font:600 10px var(--sans);letter-spacing:.04em}
-:root .task-progress:hover,:root .task-edit-trigger:hover{color:var(--ink);border-color:var(--ink)}
+:root .task-progress:hover,:root .task-menu-trigger:hover{color:var(--ink);border-color:var(--ink)}
+/* Меню-троеточие задачи: изменить, сбросить время, удалить. */
+:root .task-menu-wrap{position:relative;flex:0 0 auto;display:inline-flex}
+:root .task-menu-trigger{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;padding:0}
+:root .task-menu-trigger svg{display:block}
+:root .task-menu-trigger:focus-visible,:root .task-menu-item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:root .task-menu{
+    position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:60;
+    display:flex;flex-direction:column;gap:2px;min-width:190px;padding:6px;
+    background:var(--panel-bg);border:1px solid var(--line);border-radius:var(--card-radius);
+    box-shadow:0 20px 60px rgba(0,0,0,.4);
+  }
+:root .task-menu[hidden]{display:none}
+:root .task-menu.open-up{top:auto;bottom:calc(100% + 6px)}
+:root .task-menu-item{
+    display:flex;align-items:center;width:100%;padding:9px 10px;border:0;border-radius:var(--radius);
+    background:transparent;color:var(--ink);cursor:pointer;text-align:start;
+    font:600 12px/1.35 var(--sans);
+  }
+:root .task-menu-item:hover:not(:disabled){background:var(--tile-bg)}
+:root .task-menu-item:disabled{opacity:.4;cursor:default}
+:root .task-menu-delete{color:var(--danger)}
+:root .task-menu-reset.armed{background:var(--sel-bg);color:var(--ink);font-weight:700}
+/* Приоритет задачи: ручка перетаскивания и номер позиции (1 — верхняя задача). */
+:root .task-drag-handle{
+    flex:0 0 auto;width:32px;height:36px;display:flex;align-items:center;justify-content:center;
+    background:transparent;border:1px solid transparent;border-radius:var(--radius);
+    color:var(--muted);cursor:grab;touch-action:none;padding:0;
+  }
+:root .task-drag-handle:hover{color:var(--ink);border-color:var(--tile-line);background:var(--tile-bg)}
+:root .task-drag-handle:active{cursor:grabbing}
+:root .task-drag-handle:disabled{opacity:.35;cursor:default}
+:root .task-drag-handle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:root .task-drag-handle svg{display:block}
+:root .task-priority{
+    flex:0 0 auto;min-width:26px;height:26px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid var(--tile-line);border-radius:999px;background:var(--tile-bg);
+    font:700 12px/1 var(--sans);font-feature-settings:"tnum" 1;color:var(--muted);
+  }
+:root .tasks .task.active .task-priority{border-color:var(--accent);color:var(--ink);background:transparent}
+/* В темах, где активная строка — сплошной тёмный фон, номер читается светлым контуром. */
+:root[data-theme="editor"] .tasks .task.active .task-priority,
+:root[data-theme="swiss"] .tasks .task.active .task-priority{color:var(--on-accent);border-color:rgba(244,244,245,.55);background:transparent}
+:root[data-theme="editor"] .tasks .task.active .task-drag-handle,
+:root[data-theme="swiss"] .tasks .task.active .task-drag-handle{color:var(--on-accent)}
+/* Перетаскивание: строка едет за курсором, заглушка показывает место посадки. */
+:root .task-item.task-dragging{position:fixed;z-index:1000;pointer-events:none;opacity:.95;cursor:grabbing;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+:root .task-item.task-dragging .task{margin-top:0}
+:root .task-drag-placeholder{border:1px dashed var(--accent);border-radius:var(--card-radius);background:var(--sel-bg);opacity:.7}
+:root body.task-drag-active{cursor:grabbing;user-select:none;-webkit-user-select:none}
+:root body.task-drag-active *{cursor:grabbing !important}
+@media(max-width:420px){
+  :root .task-drag-handle{width:28px}
+  :root .task-priority{min-width:23px;height:24px;padding:0 4px}
+}
+/* Сброс времени всех задач — кнопка в подвале списка (одной задачи — в её меню). */
+:root .tasks-foot-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+:root .tasks-foot .linkbtn.armed{border-color:var(--danger);color:var(--ink)}
 :root .task-editor{
     background:var(--panel-bg);border:1px solid var(--line);border-radius:var(--radius);
     padding:16px;margin:8px 0 12px;
@@ -102,7 +158,7 @@
     background:var(--tile-bg);color:var(--ink);cursor:pointer;font:600 11px var(--sans);
   }
 :root .task-editor-actions button:hover{border-color:var(--ink)}
-:root .task-editor-actions .task-delete{color:var(--ink);border-color:var(--danger);margin-right:auto}
+:root .task-editor-actions .task-cancel{margin-inline-start:auto}
 :root .task-editor-actions .task-save{background:var(--solid-bg);border-color:var(--solid-bg);color:var(--solid-ink)}
 :root[data-theme="riso"] .task-editor-actions .task-save{color:var(--ink)}
 @media(max-width:420px){
@@ -116,14 +172,14 @@
   :root[data-theme] #focusSetup .own input{width:38px;padding:5px 3px}
   :root[data-theme] #focusSetup .own button{padding:7px 8px}
   :root[data-theme] .timer-section .controls{margin-top:18px}
-  /* На узком экране прогресс и «Изменить» уходят под название, если ему остаётся меньше 10em. */
+  /* На узком экране прогресс и троеточие уходят под название, если ему остаётся меньше 10em. */
   :root .tasks .task{flex-wrap:wrap;justify-content:flex-end;row-gap:8px}
   :root .tasks .task .t{flex:1 1 10em}
 }
 @media(max-width:380px){
   :root .tasks .task{gap:7px}
   :root .task-controls{gap:7px}
-  :root .task-edit-trigger{padding:7px 6px}
+  :root .task-menu-trigger{width:32px;height:32px}
 }
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
@@ -154,7 +210,6 @@
 :root[dir="rtl"] .tasks .task .t{text-align:right}
 :root[dir="rtl"] .tasks .task.active{box-shadow:inset -3px 0 0 var(--accent)}
 :root[dir="rtl"] .task-error{padding-left:0;padding-right:8px;border-left:0;border-right:2px solid var(--danger)}
-:root[dir="rtl"] .task-editor-actions .task-delete{margin-right:0;margin-left:auto}
 :root[dir="rtl"] .time,:root[dir="rtl"] .task-progress,:root[dir="rtl"] .vol-val,:root[dir="rtl"] kbd{direction:ltr;unicode-bidi:isolate}
 @media(max-width:520px){
   :root[data-theme] .theme-pop{
