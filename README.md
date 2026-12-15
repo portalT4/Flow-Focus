@@ -29,7 +29,7 @@ Starting is usually harder than the work itself. That is why the default session
 - **Pause.** Indefinite or with a 1, 3, 5, 10, or 15-minute timer; session time does not run out.
 - **Break.** Presets from 5 to 45 minutes and a custom duration, 30 minutes by default. Enabled at the top with the “Break” tab, as in Pomofocus; finish it whenever you like.
 - **Sound.** A choice of end signals (alarm, bell, bowl, wood, signal), background noise (rain, café, brown, white) with separate volume, and short click sounds. The default is a short double bell chime (CC0, ~2 s), not synthesis. The signal is not lost in a background tab: the end time is scheduled directly in the audio engine and duplicated by a timer in a web worker, and if the browser has frozen the sound, the missed ring plays when you return to the tab. Everything is in `assets/audio` and plays offline; sources and licenses are in `assets/audio/CREDITS.md`.
-- **Tasks.** A list with working minutes. Click to select the active task, and focus minutes are credited to it.
+- **Tasks.** A list with working minutes. Click to select the active task, and focus minutes are credited to it. Tasks are numbered by priority (1 at the top) and can be reordered by dragging the grip; spent time can be reset for a single task or for all tasks.
 - **Statistics.** Sessions and minutes for today, a chart for the last seven days, best chain, day streak, totals, and CSV export. Data is stored in localStorage and is not sent anywhere.
 - **Recovery.** State survives a reload: you can close the tab in the middle of a session or pause.
 - **Appearance and language.** Eight themes and eight interface languages, switched with the “Design” button.

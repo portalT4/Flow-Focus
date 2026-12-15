@@ -26,7 +26,7 @@ const els = {
   taskForm: $('taskForm'), taskInput: $('taskInput'), taskEstimate: $('taskEstimate'), taskCancel: $('taskCancel'),
   addTaskTrigger: $('addTaskTrigger'),
   taskList: $('taskList'), emptyTasks: $('emptyTasks'), taskNote: $('taskNote'),
-  finishAt: $('finishAt'), clearDoneBtn: $('clearDoneBtn'),
+  finishAt: $('finishAt'), clearDoneBtn: $('clearDoneBtn'), resetTimesBtn: $('resetTimesBtn'),
   stSessions: $('stSessions'), stMinutes: $('stMinutes'), stChain: $('stChain'),
   chart: $('chart'), totals: $('totals'), exportBtn: $('exportBtn'),
 };
